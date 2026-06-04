@@ -1,0 +1,40 @@
+package com.david.ecommerce.infrastructure.persistence.users;
+
+import com.david.ecommerce.domain.model.users.Users;
+import com.david.ecommerce.domain.ports.out.users.UsersRepository;
+import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
+import com.david.ecommerce.infrastructure.persistence.mappers.users.UsersMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Component
+@RequiredArgsConstructor
+public class UsersRepositoryImpl implements UsersRepository {
+
+    private final UsersJpaRepository repository;
+    private final UsersMapper mapper;
+
+    @Override
+    public List<Users> findAllUsers() {
+        return mapper.toDomain(repository.findAll());
+    }
+
+    @Override
+    public Optional<Users> findUserById(UUID id) {
+        return repository.findById(id).map(mapper::toDomain);
+    }
+
+    @Override
+    public int updateUser(UUID id, Users user) {
+        return repository.update(id, user.getEmail(), user.getFirstName(), user.getLastName());
+    }
+
+    @Override
+    public void deleteUser(UUID id) {
+        repository.deleteById(id);
+    }
+}
