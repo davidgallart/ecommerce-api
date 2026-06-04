@@ -1,0 +1,62 @@
+package com.david.ecommerce.application.service.security;
+
+import com.david.ecommerce.domain.model.users.Role;
+import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
+import com.david.ecommerce.infrastructure.controller.users.request.LoginRequest;
+import com.david.ecommerce.infrastructure.controller.users.request.RegisterRequest;
+import com.david.ecommerce.infrastructure.controller.users.response.AuthResponse;
+import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
+import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class AuthService {
+
+    private final UsersJpaRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+    private final CartUseCase cartService;
+
+
+    public void register(RegisterRequest req) {
+
+        if (userRepository.findByEmail(req.email).isPresent()) {
+            throw new RuntimeException("Email already in use");
+        }
+
+        UsersEntity user = new UsersEntity();
+        user.setId(UUID.randomUUID());
+        user.setEmail(req.email);
+        user.setPasswordHash(passwordEncoder.encode(req.password));
+        user.setRole(Role.CUSTOMER);
+        user.setFirstName(req.firstName);
+        user.setLastName(req.lastName);
+        user.setCreatedAt(Instant.now());
+
+        userRepository.save(user);
+        cartService.createCart(user.getId());
+    }
+
+    public AuthResponse login(LoginRequest req) {
+
+        UsersEntity user = userRepository.findByEmail(req.email)
+            .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+
+        if (!passwordEncoder.matches(req.password, user.getPasswordHash())) {
+            throw new RuntimeException("Invalid credentials");
+        }
+
+        String token = jwtService.generateToken(user);
+        cartService.createCart(user.getId());
+
+        return new AuthResponse(token);
+    }
+}
