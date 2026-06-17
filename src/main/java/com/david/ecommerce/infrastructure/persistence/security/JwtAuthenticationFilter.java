@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -48,8 +49,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         UUID userId = jwtService.extractUserId(token);
 
-        UsersEntity user = repository.findById(userId)
-            .orElseThrow();
+        UsersEntity user = repository.findById(userId).orElse(null);
+
+        if (user == null) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
 
         UsernamePasswordAuthenticationToken auth =
             new UsernamePasswordAuthenticationToken(
@@ -57,6 +62,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 null,
                 List.of(new SimpleGrantedAuthority(user.getRole().name()))
             );
+
+        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
         SecurityContextHolder.getContext().setAuthentication(auth);
 

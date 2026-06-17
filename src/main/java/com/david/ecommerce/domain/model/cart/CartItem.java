@@ -13,7 +13,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CartItem {
-    private UUID id;
     private UUID cartId;
     private UUID productId;
     private Integer quantity;

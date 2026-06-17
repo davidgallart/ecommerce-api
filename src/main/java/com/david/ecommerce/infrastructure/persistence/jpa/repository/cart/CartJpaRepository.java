@@ -21,14 +21,23 @@ public interface CartJpaRepository extends JpaRepository<CartEntity, UUID> {
          select id, user_id as userId, created_at as createdAt, updated_at as updatedAt
          from carts order by id
         """;
+    String FIND_CART_BY_USER = """
+        Select id, user_id as userId, created_at as createdAt, updated_at as updatedAt
+         from carts where user_id = :userId
+        """;
 
-    Optional<CartEntity> findByUserId(UUID userId);
+    @Query(name = "Carts.findCartByUserId", nativeQuery = true)
+    Optional<Cart> findByUserId(UUID userId);
+
+    @Query(name = "Carts.findCarts", nativeQuery = true)
+    List<Cart> findCarts();
 
     @Query(value = CREATE_CART, nativeQuery = true)
     @Modifying
     @Transactional
     void createCart(@Param("id") UUID id, @Param("userId") UUID userId, @Param("createdAt") Instant createdAt);
 
-    @Query(name = "Carts.findCarts", nativeQuery = true)
-    List<Cart> findCarts();
+    @Modifying
+    @Query("UPDATE CartEntity c SET c.updatedAt = :updatedAt WHERE c.id = :cartId")
+    void touch(UUID cartId, Instant updatedAt);
 }

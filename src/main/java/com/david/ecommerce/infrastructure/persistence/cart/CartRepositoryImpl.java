@@ -13,10 +13,8 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -27,18 +25,13 @@ public class CartRepositoryImpl implements CartRepository {
     private final CartItemMapper itemMapper;
 
     @Override
-    public List<Cart> getAllCart() {
-        List<Cart> carts = cartJpaRepository.findCarts();
-        List<CartItem> items = itemJpaRepository.findItems();
+    public List<Cart> getCarts() {
+        return cartJpaRepository.findCarts();
+    }
 
-        Map<UUID, List<CartItem>> itemsByCartId = items.stream()
-            .collect(Collectors.groupingBy(CartItem::getCartId));
-
-        carts.forEach(cart -> {
-            List<CartItem> cartItems = itemsByCartId.getOrDefault(cart.getId(), List.of());
-            cart.setItems(cartItems);
-        });
-        return carts;
+    @Override
+    public List<CartItem> getItems() {
+        return itemJpaRepository.findItems();
     }
 
     @Override
@@ -48,7 +41,17 @@ public class CartRepositoryImpl implements CartRepository {
 
     @Override
     public Optional<Cart> getCartByUserId(UUID userId) {
-        return cartJpaRepository.findByUserId(userId).map(mapper::toDomain);
+        return cartJpaRepository.findByUserId(userId);
+    }
+
+    @Override
+    public Optional<CartItem> getCartItem(UUID cartId, UUID productId) {
+        return itemJpaRepository.findItemByIds(cartId, productId);
+    }
+
+    @Override
+    public List<CartItem> getCartItems(UUID cartId) {
+        return itemJpaRepository.findItemsByCartId(cartId);
     }
 
     @Override
@@ -57,23 +60,29 @@ public class CartRepositoryImpl implements CartRepository {
     }
 
     @Override
-    public Optional<CartItem> getCartItem(UUID cartId) {
-        return itemJpaRepository.findById(cartId).map(itemMapper::toDomain);
-    }
-
-    @Override
     public int createCartItem(CartItem cartItem) {
-        return itemJpaRepository.createItem(cartItem.getId(), cartItem.getCartId(), cartItem.getProductId(), cartItem.getQuantity(), cartItem.getUnitPrice());
-    }
-
-
-    @Override
-    public void deleteCartItem(UUID itemId) {
-        itemJpaRepository.deleteById(itemId);
+        return itemJpaRepository.createItem(cartItem.getCartId(), cartItem.getProductId(), cartItem.getQuantity(), cartItem.getUnitPrice());
     }
 
     @Override
-    public void updateCartItem(UUID id, Integer quantity, BigDecimal unitPrice) {
-        itemJpaRepository.updateItem(id, quantity, unitPrice);
+    public void touchCart(UUID cartId) {
+        cartJpaRepository.touch(cartId, Instant.now());
+    }
+
+    @Override
+    public void updateCartItem(UUID cartId, UUID productId, Integer quantity, BigDecimal unitPrice) {
+        itemJpaRepository.updateItem(cartId, productId, quantity, unitPrice);
+    }
+
+    @Override
+    public void deleteCartItem(UUID cartId, UUID productId) {
+
+        itemJpaRepository.deleteItem(cartId, productId);
+    }
+
+    @Override
+    public void cleanAllCart(UUID cartId) {
+        itemJpaRepository.cleanCart(cartId);
+
     }
 }

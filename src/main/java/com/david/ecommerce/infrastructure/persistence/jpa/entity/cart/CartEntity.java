@@ -12,10 +12,15 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartJpaRepository.FIND_CARTS;
+import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartJpaRepository.FIND_CART_BY_USER;
 
 
 @NamedNativeQuery(name = "Carts.findCarts",
     query = FIND_CARTS,
+    resultSetMapping = "Mapping.Cart")
+
+@NamedNativeQuery(name = "Carts.findCartByUserId",
+    query = FIND_CART_BY_USER,
     resultSetMapping = "Mapping.Cart")
 
 @SqlResultSetMapping(
