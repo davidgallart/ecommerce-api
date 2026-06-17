@@ -9,12 +9,27 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface CartRepository {
-    List<Cart> getAllCart();
+    List<Cart> getCarts();
+
+    List<CartItem> getItems();
+
     Optional<Cart> getCartById(UUID cartId);
+
     Optional<Cart> getCartByUserId(UUID userId);
+
+    Optional<CartItem> getCartItem(UUID cartId, UUID productId);
+
+    List<CartItem> getCartItems(UUID cartId);
+
     void createCart(UUID userId);
-    Optional<CartItem>  getCartItem(UUID cartId);
+
     int createCartItem(CartItem cartItem);
-    void deleteCartItem(UUID cartId);
-    void updateCartItem(UUID id, Integer quantity, BigDecimal unitPrice);
+
+    void touchCart(UUID cartId);
+
+    void updateCartItem(UUID cartId, UUID productId, Integer quantity, BigDecimal unitPrice);
+
+    void deleteCartItem(UUID cartId, UUID productId);
+
+    void cleanAllCart(UUID cartId);
 }

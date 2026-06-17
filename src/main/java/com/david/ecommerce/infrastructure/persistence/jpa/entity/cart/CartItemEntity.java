@@ -9,10 +9,20 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository.FIND_ALL_ITEMS;
 import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository.FIND_ITEMS;
+import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository.FIND_ITEM_BY_PRODUCT_ID;
+
+@NamedNativeQuery(name = "CartItem.findAllItems",
+    query = FIND_ALL_ITEMS,
+    resultSetMapping = "Mapping.CartItem")
 
 @NamedNativeQuery(name = "CartItem.findItems",
     query = FIND_ITEMS,
+    resultSetMapping = "Mapping.CartItem")
+
+@NamedNativeQuery(name = "CartItem.findItemByIds",
+    query = FIND_ITEM_BY_PRODUCT_ID,
     resultSetMapping = "Mapping.CartItem")
 
 @SqlResultSetMapping(
@@ -20,7 +30,6 @@ import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart
     classes = @ConstructorResult(
         targetClass = CartItem.class,
         columns = {
-            @ColumnResult(name = "id", type = UUID.class),
             @ColumnResult(name = "cartId", type = UUID.class),
             @ColumnResult(name = "productId", type = UUID.class),
             @ColumnResult(name = "quantity", type = Integer.class),
@@ -37,14 +46,16 @@ import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart
 @Setter
 public class CartItemEntity {
 
-    @Id
-    private UUID id;
+    @EmbeddedId
+    private CartItemId id;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("cartId")
     @JoinColumn(name = "cart_id", nullable = false)
     private CartEntity cart;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("productId")
     @JoinColumn(name = "product_id", nullable = false)
     private ProductEntity product;
 
@@ -53,5 +64,4 @@ public class CartItemEntity {
 
     @Column(name = "unit_price", nullable = false)
     private BigDecimal unitPrice;
-
 }

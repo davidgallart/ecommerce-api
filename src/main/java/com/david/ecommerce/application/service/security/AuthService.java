@@ -9,6 +9,7 @@ import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEnti
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Transactional
+@Slf4j
 public class AuthService {
 
     private final UsersJpaRepository userRepository;
@@ -42,7 +44,9 @@ public class AuthService {
         user.setCreatedAt(Instant.now());
 
         userRepository.save(user);
+        log.info("User {} has been created", user.getId());
         cartService.createCart(user.getId());
+        log.info("Cart for user {} has been created", user.getId());
     }
 
     public AuthResponse login(LoginRequest req) {
@@ -55,7 +59,6 @@ public class AuthService {
         }
 
         String token = jwtService.generateToken(user);
-        cartService.createCart(user.getId());
 
         return new AuthResponse(token);
     }
