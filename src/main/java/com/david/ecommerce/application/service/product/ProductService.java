@@ -30,7 +30,7 @@ public class ProductService implements ProductUseCase {
     @Override
     public Product getProductById(UUID id) {
         try {
-            return repository.getProductById(id).get();
+            return repository.getProductById(id).orElseThrow();
 
         } catch (RuntimeException e) {
             throw new RuntimeException("Product with id " + id + " not found");
@@ -40,7 +40,7 @@ public class ProductService implements ProductUseCase {
     @Override
     public Product getProductBySlug(String slug) {
         try {
-            return repository.getProductBySlug(slug).get();
+            return repository.getProductBySlug(slug).orElseThrow();
 
         } catch (RuntimeException e) {
             throw new RuntimeException("Product with SLUG " + slug + " not found");
