@@ -10,6 +10,6 @@ public interface UsersUseCase {
     List<Users> findAllUsers();
 
     Users findUserById(UUID id);
-    void updateUser(UUID id, UserRequest user);
+    void updateUser(UUID id, Users user);
     void deleteUser(UUID id);
 }

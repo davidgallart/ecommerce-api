@@ -13,7 +13,7 @@ public interface UsersMapper {
 
     Users toDomain(UsersEntity entities);
 
-    Users fromRequest(UserRequest request);
+    Users toDomain(UserRequest request);
     UsersEntity toEntity(Users user);
 
 }

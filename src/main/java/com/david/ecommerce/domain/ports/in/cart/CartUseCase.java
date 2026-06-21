@@ -9,8 +9,6 @@ import java.util.UUID;
 public interface CartUseCase {
     List<Cart> getAllCart();
 
-    Cart getCartById(UUID cartId);
-
     Cart getCartByUserId(UUID userId);
 
     void createCart(UUID userId);

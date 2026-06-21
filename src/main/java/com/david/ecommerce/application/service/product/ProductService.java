@@ -3,8 +3,6 @@ package com.david.ecommerce.application.service.product;
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.product.ProductRepository;
-import com.david.ecommerce.infrastructure.controller.product.request.ProductRequest;
-import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +13,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProductService implements ProductUseCase {
     private final ProductRepository repository;
-    private final ProductMapper mapper;
 
     @Override
     public List<Product> getAllProducts() {
@@ -48,13 +45,13 @@ public class ProductService implements ProductUseCase {
     }
 
     @Override
-    public Product createProduct(ProductRequest request) {
-        return repository.save(mapper.toDomain(request));
+    public Product createProduct(Product request) {
+        return repository.save(request);
     }
 
     @Override
-    public void updateProduct(UUID id, ProductRequest request) {
-        int updated = repository.update(id, mapper.toDomain(request));
+    public void updateProduct(UUID id, Product request) {
+        int updated = repository.update(id, request);
         if (updated == 0) {
             throw new RuntimeException("Product with id " + id + " not found");
         }
