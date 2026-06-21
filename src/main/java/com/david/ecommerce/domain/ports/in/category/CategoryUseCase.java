@@ -8,7 +8,7 @@ import java.util.List;
 public interface CategoryUseCase {
     List<Category> findAll();
     Category findById(Integer id);
-    Category saveCategory(CategoryRequest category);
-    void updateCategory(Integer id, CategoryRequest category);
+    Category saveCategory(Category category);
+    void updateCategory(Integer id, Category category);
     void deleteCategory(Integer id);
 }

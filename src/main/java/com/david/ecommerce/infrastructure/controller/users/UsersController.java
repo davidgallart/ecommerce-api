@@ -3,6 +3,7 @@ package com.david.ecommerce.infrastructure.controller.users;
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.users.UsersUseCase;
 import com.david.ecommerce.infrastructure.controller.users.request.UserRequest;
+import com.david.ecommerce.infrastructure.persistence.mappers.users.UsersMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,6 +23,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UsersController {
     private final UsersUseCase service;
+    private final UsersMapper mapper;
+
 
     @GetMapping("/all")
     public ResponseEntity<List<Users>> register() {
@@ -36,7 +39,7 @@ public class UsersController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Void> modifyCategory(@PathVariable UUID id, @RequestBody UserRequest request) {
-        service.updateUser(id, request);
+        service.updateUser(id, mapper.toDomain(request));
         return ResponseEntity.noContent().build();
     }
 

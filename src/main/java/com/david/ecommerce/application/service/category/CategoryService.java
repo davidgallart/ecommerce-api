@@ -3,8 +3,6 @@ package com.david.ecommerce.application.service.category;
 import com.david.ecommerce.domain.model.category.Category;
 import com.david.ecommerce.domain.ports.in.category.CategoryUseCase;
 import com.david.ecommerce.domain.ports.out.category.CategoryRepository;
-import com.david.ecommerce.infrastructure.controller.category.request.CategoryRequest;
-import com.david.ecommerce.infrastructure.persistence.mappers.category.CategoryMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,7 +12,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CategoryService implements CategoryUseCase {
     private final CategoryRepository repository;
-    private final CategoryMapper mapper;
 
     @Override
     public List<Category> findAll() {
@@ -32,24 +29,17 @@ public class CategoryService implements CategoryUseCase {
     }
 
     @Override
-    public Category saveCategory(CategoryRequest category) {
-        return repository.saveCategory(mapper.toDomain(category));
-
+    public Category saveCategory(Category category) {
+        return repository.saveCategory(category);
     }
 
     @Override
-    public void updateCategory(Integer id, CategoryRequest category) {
-
-        repository.updateCategory(id, mapper.toDomain(category));
-
-
+    public void updateCategory(Integer id, Category category) {
+        repository.updateCategory(id, category);
     }
 
     @Override
     public void deleteCategory(Integer id) {
-
         repository.deleteCategory(id);
-
-
     }
 }

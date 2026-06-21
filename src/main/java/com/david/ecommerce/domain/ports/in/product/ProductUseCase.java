@@ -13,6 +13,6 @@ public interface ProductUseCase {
     Product getProductById(UUID id);
 
     Product getProductBySlug(String slug);
-    Product createProduct (ProductRequest request);
-    void updateProduct (UUID id, ProductRequest request);
+    Product createProduct (Product request);
+    void updateProduct (UUID id, Product request);
 }

@@ -3,6 +3,7 @@ package com.david.ecommerce.infrastructure.controller.category;
 import com.david.ecommerce.domain.model.category.Category;
 import com.david.ecommerce.domain.ports.in.category.CategoryUseCase;
 import com.david.ecommerce.infrastructure.controller.category.request.CategoryRequest;
+import com.david.ecommerce.infrastructure.persistence.mappers.category.CategoryMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,6 +23,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CategoryController {
     private final CategoryUseCase service;
+    private final CategoryMapper mapper;
+
 
     @GetMapping("/all")
     public ResponseEntity<List<Category>> findAllCategories() {
@@ -37,13 +40,13 @@ public class CategoryController {
     @PostMapping("/create")
     public ResponseEntity<Category> createCategory(@RequestBody CategoryRequest category) {
 
-        return ResponseEntity.ok(service.saveCategory(category));
+        return ResponseEntity.ok(service.saveCategory(mapper.toDomain(category)));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Void> modifyCategory(@PathVariable Integer id, @RequestBody CategoryRequest category) {
-        service.updateCategory(id, category);
+        service.updateCategory(id, mapper.toDomain(category));
         return ResponseEntity.noContent().build();
     }
 

@@ -3,6 +3,7 @@ package com.david.ecommerce.infrastructure.controller.product;
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.infrastructure.controller.product.request.ProductRequest;
+import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,6 +23,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProductController {
     private final ProductUseCase service;
+    private final ProductMapper mapper;
+
 
     @GetMapping("/all")
     public ResponseEntity<List<Product>> findAllProducts() {
@@ -50,13 +53,13 @@ public class ProductController {
     @PostMapping("/create")
     public ResponseEntity<Product> createProduct(@RequestBody ProductRequest request) {
 
-        return ResponseEntity.ok(service.createProduct(request));
+        return ResponseEntity.ok(service.createProduct(mapper.toDomain(request)));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Void> updateProduct(@PathVariable UUID id, @RequestBody ProductRequest request) {
-        service.updateProduct(id, request);
+        service.updateProduct(id, mapper.toDomain(request));
         return ResponseEntity.ok().build();
     }
 

@@ -1,0 +1,241 @@
+package com.david.ecommerce.application.service.address;
+
+import com.david.ecommerce.domain.model.address.Address;
+import com.david.ecommerce.domain.ports.out.address.AddressRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class AddressServiceTest {
+
+    @Mock
+    private AddressRepository repository;
+
+    @InjectMocks
+    private AddressService service;
+
+    @Test
+    void findAll_ok() {
+        Address address = new Address(
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            "Nombre",
+            "Calle",
+            "Ciudad",
+            "12345",
+            "Pais",
+            "600000000",
+            true
+        );
+
+        List<Address> addresses = List.of(address);
+
+        when(repository.findAll()).thenReturn(addresses);
+
+        List<Address> result = service.findAll();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(addresses, result);
+
+        verify(repository, times(1)).findAll();
+    }
+
+    @Test
+    void findAddressByUserId_ok() {
+        UUID userId = UUID.randomUUID();
+
+        Address address = new Address(
+            UUID.randomUUID(),
+            userId,
+            "Nombre",
+            "Calle",
+            "Ciudad",
+            "12345",
+            "Pais",
+            "600000000",
+            true
+        );
+
+        List<Address> addresses = List.of(address);
+
+        when(repository.findAddressByUserId(userId)).thenReturn(addresses);
+
+        List<Address> result = service.findAddressByUserId(userId);
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(addresses, result);
+        assertEquals(userId, result.get(0).getUserId());
+
+        verify(repository, times(1)).findAddressByUserId(userId);
+    }
+
+    @Test
+    void findAddressByUserId_error() {
+        UUID userId = UUID.randomUUID();
+
+        when(repository.findAddressByUserId(userId)).thenReturn(List.of());
+
+        RuntimeException exception = assertThrows(
+            RuntimeException.class,
+            () -> service.findAddressByUserId(userId)
+        );
+
+        assertEquals("Address not found for this user", exception.getMessage());
+
+        verify(repository, times(1)).findAddressByUserId(userId);
+    }
+
+    @Test
+    void save_Address_ok() {
+        UUID userId = UUID.randomUUID();
+
+        Address address = new Address(
+            null,
+            null,
+            "Nombre",
+            "Calle",
+            "Ciudad",
+            "12345",
+            "Pais",
+            "600000000",
+            true
+        );
+
+        when(repository.save(address)).thenReturn(1);
+
+        Address result = service.save(userId, address);
+
+        assertNotNull(result);
+        assertNotNull(result.getId());
+        assertEquals(userId, result.getUserId());
+        assertEquals("Nombre", result.getFullName());
+        assertEquals("Calle", result.getStreet());
+        assertEquals("Ciudad", result.getCity());
+        assertEquals("12345", result.getPostalCode());
+        assertEquals("Pais", result.getCountry());
+        assertEquals("600000000", result.getPhone());
+        assertEquals(true, result.getIsDefault());
+
+        verify(repository, times(1)).save(address);
+    }
+
+    @Test
+    void save_Address_error() {
+        UUID userId = UUID.randomUUID();
+
+        Address address = new Address(
+            null,
+            null,
+            "Nombre",
+            "Calle",
+            "Ciudad",
+            "12345",
+            "Pais",
+            "600000000",
+            true
+        );
+
+        when(repository.save(address)).thenReturn(0);
+
+        Address result = service.save(userId, address);
+
+        assertNull(result);
+        assertNotNull(address.getId());
+        assertEquals(userId, address.getUserId());
+
+        verify(repository, times(1)).save(address);
+    }
+
+    @Test
+    void update_Address_ok() {
+        UUID addressId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+
+        Address address = new Address(
+            addressId,
+            userId,
+            "Nombre",
+            "Calle",
+            "Ciudad",
+            "12345",
+            "Pais",
+            "600000000",
+            true
+        );
+
+        when(repository.update(addressId, userId, address)).thenReturn(1);
+
+        assertDoesNotThrow(() -> service.update(addressId, userId, address));
+
+        verify(repository, times(1)).update(addressId, userId, address);
+    }
+
+    @Test
+    void update_Address_error() {
+        UUID addressId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+
+        Address address = new Address(
+            addressId,
+            userId,
+            "Nombre",
+            "Calle",
+            "Ciudad",
+            "12345",
+            "Pais",
+            "600000000",
+            true
+        );
+
+        when(repository.update(addressId, userId, address)).thenReturn(0);
+
+        RuntimeException exception = assertThrows(
+            RuntimeException.class,
+            () -> service.update(addressId, userId, address)
+        );
+
+        assertEquals("Address not found", exception.getMessage());
+
+        verify(repository, times(1)).update(addressId, userId, address);
+    }
+
+    @Test
+    void delete_Address_ok() {
+        UUID addressId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+
+        when(repository.deleteAddress(addressId, userId)).thenReturn(1);
+
+        assertDoesNotThrow(() -> service.delete(addressId, userId));
+
+        verify(repository, times(1)).deleteAddress(addressId, userId);
+    }
+
+    @Test
+    void delete_Address_error() {
+        UUID addressId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+
+        when(repository.deleteAddress(addressId, userId)).thenReturn(0);
+
+        RuntimeException exception = assertThrows(
+            RuntimeException.class,
+            () -> service.delete(addressId, userId)
+        );
+
+        assertEquals("Address not found", exception.getMessage());
+
+        verify(repository, times(1)).deleteAddress(addressId, userId);
+    }
+}

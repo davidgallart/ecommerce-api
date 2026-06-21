@@ -37,11 +37,6 @@ public class CartService implements CartUseCase {
     }
 
     @Override
-    public Cart getCartById(UUID cartId) {
-        return null;
-    }
-
-    @Override
     public Cart getCartByUserId(UUID userId) {
         Cart cart = getCart(userId);
         List<CartItem> items = repository.getCartItems(cart.getId());
