@@ -11,10 +11,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -254,5 +258,38 @@ class ProductServiceTest {
         assertEquals("Product with id " + id + " not found", exception.getMessage());
 
         verify(repository).update(id, product);
+    }
+
+    @Test
+    void changeStatus_ok() {
+        UUID id = UUID.randomUUID();
+
+        Product product = new Product();
+        product.setId(id);
+        product.setActive(true);
+
+        when(repository.getProductById(id))
+            .thenReturn(Optional.of(product));
+
+        service.changeStatus(id);
+
+        verify(repository).getProductById(id);
+        verify(repository).changeStatus(id, false);
+    }
+
+    @Test
+    void changeStatus_notFound() {
+        UUID id = UUID.randomUUID();
+
+        when(repository.getProductById(id))
+            .thenReturn(Optional.empty());
+
+        assertThrows(
+            NoSuchElementException.class,
+            () -> service.changeStatus(id)
+        );
+
+        verify(repository).getProductById(id);
+        verify(repository, never()).changeStatus(any(), anyBoolean());
     }
 }

@@ -234,4 +234,17 @@ class ProductRepositoryImplTest {
             eq(product.getActive())
         );
     }
+    @Test
+    void changeStatus_ok() {
+        UUID id = UUID.randomUUID();
+
+        when(jpaRepository.changeState(id, false))
+            .thenReturn(1);
+
+        int result = repository.changeStatus(id, false);
+
+        assertEquals(1, result);
+
+        verify(jpaRepository).changeState(id, false);
+    }
 }
