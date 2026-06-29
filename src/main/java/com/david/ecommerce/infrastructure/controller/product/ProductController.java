@@ -37,6 +37,7 @@ public class ProductController {
 
         return ResponseEntity.ok(service.getProductById(id));
     }
+
     @GetMapping("/{order}/{dir}")
     public ResponseEntity<List<Product>> findProductOrdered(@PathVariable String order, @PathVariable String dir) {
 
@@ -63,4 +64,10 @@ public class ProductController {
         return ResponseEntity.ok().build();
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @PutMapping("/change-status/{id}")
+    public ResponseEntity<Void> changeStatusProduct(@PathVariable UUID id) {
+        service.changeStatus(id);
+        return ResponseEntity.ok().build();
+    }
 }

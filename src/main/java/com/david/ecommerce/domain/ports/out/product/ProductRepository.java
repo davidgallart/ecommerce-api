@@ -8,11 +8,16 @@ import java.util.UUID;
 
 public interface ProductRepository {
     List<Product> getAllProducts();
+
     List<Product> getProductsOrderBy(String order, String dir);
 
     Optional<Product> getProductById(UUID id);
 
     Optional<Product> getProductBySlug(String slug);
+
     Product save(Product product);
+
     int update(UUID id, Product product);
+
+    int changeStatus(UUID id, boolean status);
 }

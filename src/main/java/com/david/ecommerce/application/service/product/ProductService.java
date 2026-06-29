@@ -56,4 +56,11 @@ public class ProductService implements ProductUseCase {
             throw new RuntimeException("Product with id " + id + " not found");
         }
     }
+
+    @Override
+    public void changeStatus(UUID id) {
+        Product product = repository.getProductById(id).orElseThrow();
+        repository.changeStatus(id, !product.getActive());
+
+    }
 }

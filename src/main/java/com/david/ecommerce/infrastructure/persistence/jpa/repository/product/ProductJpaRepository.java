@@ -9,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,11 +27,11 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
          active = :active
          WHERE id = :id
         """;
-    String FIND_PRODUCTS_ORDERED = """
-        select id, name, slug, description,
-         price, currency, stock, sku, active,
-          category_id, created_at, updated_at
-        from products order by :order :dir
+
+    String CHANGE_STATUS = """
+         UPDATE products
+        SET active = :status
+         WHERE id = :id
         """;
 
     @Modifying
@@ -45,8 +44,10 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
                @Param("categoryId") Integer categoryId, @Param("updatedAt") Instant updatedAt,
                @Param("active") boolean active);
 
-    @Query(value = FIND_PRODUCTS_ORDERED, nativeQuery = true)
-    List<ProductEntity> findAllOrderBy(@Param("order") String order, @Param("dir") String dir);
+    @Modifying
+    @Transactional
+    @Query(value = CHANGE_STATUS, nativeQuery = true)
+    int changeState(@Param("id") UUID id, @Param("status") boolean status);
 
     Optional<ProductEntity> findBySlug(String slug);
 
