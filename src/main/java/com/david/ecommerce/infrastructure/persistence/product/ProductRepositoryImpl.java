@@ -69,4 +69,9 @@ public class ProductRepositoryImpl implements ProductRepository {
             product.getCategoryId(), Instant.now(),
             product.getActive());
     }
+
+    @Override
+    public int changeStatus(UUID id, boolean status) {
+        return repository.changeState(id, status);
+    }
 }
