@@ -37,7 +37,8 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
         );
         """;
     String FIND_ITEMS = """
-         select cart_id as cartId, product_id as productId, quantity, unit_price as unitPrice from cart_items
+         select cart_id as cartId, product_id as productId, quantity, p.price as unitPrice from cart_items ci
+         left join products p on  p.id = ci.product_id
          where cart_id = :cartId
         """;
     String FIND_ALL_ITEMS = """
@@ -68,7 +69,7 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
     List<CartItem> findItems();
 
     @Query(name = "CartItem.findItems", nativeQuery = true)
-    List<CartItem> findItemsByCartId(@Param("cartId")  UUID cartId);
+    List<CartItem> findItemsByCartId(@Param("cartId") UUID cartId);
 
 
     @Query(name = "CartItem.findItemByIds", nativeQuery = true)
@@ -77,7 +78,7 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
     @Query(value = UPDATE_ITEM, nativeQuery = true)
     @Modifying
     @Transactional
-    int updateItem(@Param("cartId") UUID cartId,
+    void updateItem(@Param("cartId") UUID cartId,
                    @Param("productId") UUID productId,
                    @Param("quantity") Integer quantity,
                    @Param("unitPrice") BigDecimal unitPrice);
@@ -85,7 +86,7 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
     @Query(value = DELETE_ITEM, nativeQuery = true)
     @Modifying
     @Transactional
-    int deleteItem(@Param("cartId") UUID cartId,
+    void deleteItem(@Param("cartId") UUID cartId,
                    @Param("productId") UUID productId);
 
     @Query(value = CLEAN_CART, nativeQuery = true)

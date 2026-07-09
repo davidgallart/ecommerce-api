@@ -61,7 +61,4 @@ public class CartItemEntity {
 
     @Column(nullable = false)
     private Integer quantity;
-
-    @Column(name = "unit_price", nullable = false)
-    private BigDecimal unitPrice;
 }
