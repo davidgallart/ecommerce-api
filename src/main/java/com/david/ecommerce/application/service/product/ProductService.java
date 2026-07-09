@@ -1,11 +1,16 @@
 package com.david.ecommerce.application.service.product;
 
+import com.david.ecommerce.application.service.order.OrderTotalItems;
+import com.david.ecommerce.domain.model.cart.CartItem;
+import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.product.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,5 +67,46 @@ public class ProductService implements ProductUseCase {
         Product product = repository.getProductById(id).orElseThrow();
         repository.changeStatus(id, !product.getActive());
 
+    }
+
+    @Override
+    public void checkItem(CartItem cartItem) {
+        Product product = repository.getProductById(cartItem.getProductId()).orElseThrow();
+        checkProductToCart(product, cartItem);
+    }
+
+    @Override
+    public OrderTotalItems checkoutCart(List<CartItem> cartItems, UUID orderId) {
+
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        List<OrderItem> items = new ArrayList<>();
+        for (CartItem item : cartItems) {
+
+            Product product = repository.getProductById(item.getProductId())
+                .orElseThrow();
+
+            checkProductToCart(product, item);
+
+            totalAmount = totalAmount.add(
+                product.getPrice()
+                    .multiply(BigDecimal.valueOf(item.getQuantity()))
+            );
+
+            items.add(new OrderItem(UUID.randomUUID(), orderId, item.getProductId(), product.getName(), item.getUnitPrice(), item.getQuantity(), product.getPrice()
+                .multiply(BigDecimal.valueOf(item.getQuantity()))));
+            product.setStock(product.getStock() - item.getQuantity());
+
+            repository.updateForStock(item.getProductId(), product);
+        }
+
+        return new OrderTotalItems(totalAmount, items);
+    }
+
+    private void checkProductToCart(Product product, CartItem item) {
+        if (!product.getActive()) {
+            throw new RuntimeException("Item currently not available");
+        } else if (item.getQuantity() > product.getStock()) {
+            throw new RuntimeException("The stock of this product demanded is not currently available");
+        }
     }
 }

@@ -3,7 +3,6 @@ package com.david.ecommerce.application.service.cart;
 import com.david.ecommerce.application.service.product.ProductService;
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
-import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.domain.ports.out.cart.CartRepository;
 import jakarta.transaction.Transactional;
@@ -52,17 +51,12 @@ public class CartService implements CartUseCase {
     @Override
     public CartItem createCartItem(UUID userId, CartItem item) {
         if (item.getQuantity() == null || item.getQuantity() <= 0) {
-            throw new RuntimeException("Quantity must be greater than 0.");
+            throw new RuntimeException("Quantity must be greater than 0");
         }
         Cart cart = getCart(userId);
         item.setCartId(cart.getId());
 
-        Product product = productService.getProductById(item.getProductId());
-        if (!product.getActive()) {
-            throw new RuntimeException("Item currently not available");
-        } else if (item.getQuantity() > product.getStock()) {
-            throw new RuntimeException("The stock of this product demanded is not currently available.");
-        }
+        productService.checkItem(item);
         int create = repository.createCartItem(item);
         if (create == 1) {
             return item;

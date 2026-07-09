@@ -31,9 +31,9 @@ public class ProductRepositoryImpl implements ProductRepository {
     public List<Product> getProductsOrderBy(String order, String dir) {
         List<Product> result = new ArrayList<>();
         if (dir.equalsIgnoreCase("desc")) {
-             result =  mapper.toDomain(repository.findAll(Sort.by(Sort.Direction.DESC, order)));
-        }else {
-             result =  mapper.toDomain(repository.findAll(Sort.by(Sort.Direction.ASC, order)));
+            result = mapper.toDomain(repository.findAll(Sort.by(Sort.Direction.DESC, order)));
+        } else {
+            result = mapper.toDomain(repository.findAll(Sort.by(Sort.Direction.ASC, order)));
 
         }
         return result;
@@ -68,6 +68,11 @@ public class ProductRepositoryImpl implements ProductRepository {
             product.getStock(), product.getSku(),
             product.getCategoryId(), Instant.now(),
             product.getActive());
+    }
+
+    @Override
+    public int updateForStock(UUID id, Product product) {
+        return repository.updateForStock(id, product.getStock());
     }
 
     @Override
