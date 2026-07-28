@@ -1,0 +1,9 @@
+DROP TABLE payments;
+DROP TABLE order_items;
+DROP TABLE orders;
+DROP TABLE addresses;
+DROP TABLE cart_items;
+DROP TABLE carts;
+DROP TABLE products;
+DROP TABLE categories;
+DROP TABLE users;
