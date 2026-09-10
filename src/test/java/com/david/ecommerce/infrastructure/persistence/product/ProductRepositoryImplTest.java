@@ -9,6 +9,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
@@ -246,5 +250,69 @@ class ProductRepositoryImplTest {
         assertEquals(1, result);
 
         verify(jpaRepository).changeState(id, false);
+    }
+
+    @Test
+    void search_conTermYCategoryId_ok() {
+        String term = "iPhone";
+        Integer categoryId = 3;
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "name"));
+
+        ProductEntity entity = new ProductEntity();
+        Product product = new Product();
+        Page<ProductEntity> entityPage = new PageImpl<>(List.of(entity), pageable, 1);
+
+        when(jpaRepository.searchProducts("%iPhone%", categoryId, pageable))
+            .thenReturn(entityPage);
+        when(mapper.toDomain(entity))
+            .thenReturn(product);
+
+        Page<Product> result = repository.search(term, categoryId, pageable);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(product, result.getContent().get(0));
+
+        verify(jpaRepository).searchProducts("%iPhone%", categoryId, pageable);
+        verify(mapper).toDomain(entity);
+    }
+
+    @Test
+    void search_sinTerm_sinCategoria_ok() {
+        Pageable pageable = PageRequest.of(0, 20);
+
+        ProductEntity entity = new ProductEntity();
+        Product product = new Product();
+        Page<ProductEntity> entityPage = new PageImpl<>(List.of(entity), pageable, 1);
+
+        when(jpaRepository.searchProducts("%", null, pageable))
+            .thenReturn(entityPage);
+        when(mapper.toDomain(entity))
+            .thenReturn(product);
+
+        Page<Product> result = repository.search(null, null, pageable);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(product, result.getContent().get(0));
+
+        verify(jpaRepository).searchProducts("%", null, pageable);
+        verify(mapper).toDomain(entity);
+    }
+
+    @Test
+    void search_soloCategoryId_ok() {
+        Integer categoryId = 5;
+        Pageable pageable = PageRequest.of(1, 10);
+
+        Page<ProductEntity> entityPage = new PageImpl<>(List.of(), pageable, 0);
+
+        when(jpaRepository.searchProducts("%", categoryId, pageable))
+            .thenReturn(entityPage);
+
+        Page<Product> result = repository.search(null, categoryId, pageable);
+
+        assertEquals(0, result.getTotalElements());
+        assertTrue(result.getContent().isEmpty());
+
+        verify(jpaRepository).searchProducts("%", categoryId, pageable);
     }
 }

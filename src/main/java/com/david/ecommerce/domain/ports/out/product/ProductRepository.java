@@ -1,6 +1,8 @@
 package com.david.ecommerce.domain.ports.out.product;
 
 import com.david.ecommerce.domain.model.product.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +12,8 @@ public interface ProductRepository {
     List<Product> getAllProducts();
 
     List<Product> getProductsOrderBy(String order, String dir);
+
+    Page<Product> search(String term, Integer categoryId, Pageable pageable);
 
     Optional<Product> getProductById(UUID id);
 

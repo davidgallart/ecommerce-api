@@ -2,6 +2,8 @@ package com.david.ecommerce.infrastructure.persistence.jpa.repository.product;
 
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.product.ProductEntity;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -38,6 +40,25 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
         SET active = :status
          WHERE id = :id
         """;
+
+    String SEARCH_PRODUCTS = """
+        SELECT p.* FROM products p
+        WHERE p.active = true
+          AND (:categoryId IS NULL OR p.category_id = :categoryId)
+          AND (p.name ILIKE :term OR p.slug ILIKE :term OR p.sku ILIKE :term)
+        """;
+
+    String COUNT_PRODUCTS = """
+        SELECT COUNT(*) FROM products p
+        WHERE p.active = true
+          AND (:categoryId IS NULL OR p.category_id = :categoryId)
+          AND (p.name ILIKE :term OR p.slug ILIKE :term OR p.sku ILIKE :term)
+        """;
+
+    @Query(value = SEARCH_PRODUCTS, countQuery = COUNT_PRODUCTS, nativeQuery = true)
+    Page<ProductEntity> searchProducts(@Param("term") String term,
+                                       @Param("categoryId") Integer categoryId,
+                                       Pageable pageable);
 
     @Modifying
     @Transactional

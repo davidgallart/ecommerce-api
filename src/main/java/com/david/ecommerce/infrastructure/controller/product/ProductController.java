@@ -3,8 +3,14 @@ package com.david.ecommerce.infrastructure.controller.product;
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.infrastructure.controller.product.request.ProductRequest;
+import com.david.ecommerce.infrastructure.controller.product.response.ProductResponse;
+import com.david.ecommerce.infrastructure.controller.response.PageResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -30,6 +37,26 @@ public class ProductController {
     public ResponseEntity<List<Product>> findAllProducts() {
 
         return ResponseEntity.ok(service.getAllProducts());
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<PageResponse<ProductResponse>> searchProducts(
+        @RequestParam(required = false) String term,
+        @RequestParam(required = false) Integer categoryId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "name") String sort,
+        @RequestParam(defaultValue = "asc") String direction) {
+
+        Sort.Direction dir = direction.equalsIgnoreCase("desc")
+            ? Sort.Direction.DESC
+            : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+
+        Page<Product> result = service.searchProducts(term, categoryId, pageable);
+
+        return ResponseEntity.ok(PageResponse.from(result.map(mapper::toResponse)));
     }
 
     @GetMapping("/{id}")
