@@ -7,17 +7,30 @@ import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.product.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class ProductService implements ProductUseCase {
     private final ProductRepository repository;
+
+    private static final Map<String, String> SORT_FIELD_MAP = Map.of(
+        "name", "name",
+        "price", "price",
+        "stock", "stock",
+        "createdAt", "created_at",
+        "updatedAt", "updated_at"
+    );
 
     @Override
     public List<Product> getAllProducts() {
@@ -27,6 +40,11 @@ public class ProductService implements ProductUseCase {
     @Override
     public List<Product> getProductsOrderBy(String order, String dir) {
         return repository.getProductsOrderBy(order, dir);
+    }
+
+    @Override
+    public Page<Product> searchProducts(String term, Integer categoryId, Pageable pageable) {
+        return repository.search(term, categoryId, buildSafePageable(pageable));
     }
 
     @Override
@@ -108,5 +126,17 @@ public class ProductService implements ProductUseCase {
         } else if (item.getQuantity() > product.getStock()) {
             throw new RuntimeException("The stock of this product demanded is not currently available");
         }
+    }
+
+    private Pageable buildSafePageable(Pageable pageable) {
+        Sort sort = pageable.getSort();
+        if (sort.isUnsorted()) {
+            return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(Sort.Direction.ASC, "name"));
+        }
+        Sort.Order order = sort.iterator().next();
+        String column = SORT_FIELD_MAP.getOrDefault(order.getProperty(), "name");
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+            Sort.by(order.getDirection(), column));
     }
 }

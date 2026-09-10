@@ -7,6 +7,8 @@ import com.david.ecommerce.infrastructure.persistence.jpa.repository.product.Pro
 import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
@@ -38,6 +40,15 @@ public class ProductRepositoryImpl implements ProductRepository {
         }
         return result;
 
+    }
+
+    @Override
+    public Page<Product> search(String term, Integer categoryId, Pageable pageable) {
+        String pattern = (term == null || term.isBlank())
+            ? "%"
+            : "%" + term.strip() + "%";
+        return repository.searchProducts(pattern, categoryId, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override

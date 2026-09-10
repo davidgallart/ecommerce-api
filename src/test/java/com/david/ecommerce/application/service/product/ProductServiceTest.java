@@ -4,9 +4,15 @@ import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.out.product.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -19,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -291,5 +298,114 @@ class ProductServiceTest {
 
         verify(repository).getProductById(id);
         verify(repository, never()).changeStatus(any(), anyBoolean());
+    }
+
+    private Product createProduct() {
+        return new Product(
+            UUID.randomUUID(),
+            "Producto",
+            "producto",
+            "Descripcion",
+            BigDecimal.TEN,
+            "EUR",
+            10,
+            "SKU001",
+            true,
+            1,
+            Instant.now(),
+            Instant.now()
+        );
+    }
+
+    @Test
+    void searchProducts_ok() {
+        Product product = createProduct();
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "name"));
+        Page<Product> productPage = new PageImpl<>(List.of(product), pageable, 1);
+
+        when(repository.search("iphone", 3, pageable))
+            .thenReturn(productPage);
+
+        Page<Product> result = service.searchProducts("iphone", 3, pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getTotalElements());
+        assertEquals(product, result.getContent().get(0));
+
+        verify(repository).search("iphone", 3, pageable);
+    }
+
+    @Test
+    void searchProducts_sinFiltros_ok() {
+        Pageable frontendPageable = PageRequest.of(0, 20);
+        Page<Product> productPage = new PageImpl<>(List.of(), frontendPageable, 0);
+
+        when(repository.search(null, null,
+            PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "name"))))
+            .thenReturn(productPage);
+
+        Page<Product> result = service.searchProducts(null, null, frontendPageable);
+
+        assertNotNull(result);
+        assertEquals(0, result.getTotalElements());
+
+        verify(repository).search(null, null,
+            PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "name")));
+    }
+
+    @Test
+    void searchProducts_sortInvalido_seUsaName() {
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "hack"));
+        Page<Product> productPage = new PageImpl<>(List.of(), pageable, 0);
+
+        when(repository.search(any(), any(), any(Pageable.class)))
+            .thenReturn(productPage);
+
+        service.searchProducts("x", null, pageable);
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).search(eq("x"), isNull(), captor.capture());
+
+        Sort.Order order = captor.getValue().getSort().iterator().next();
+        assertEquals("name", order.getProperty());
+        assertEquals(Sort.Direction.DESC, order.getDirection());
+    }
+
+    @Test
+    void searchProducts_sortCreatedAt_mapeaAColumnaSnakeCase() {
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<Product> productPage = new PageImpl<>(List.of(), pageable, 0);
+
+        when(repository.search(any(), any(), any(Pageable.class)))
+            .thenReturn(productPage);
+
+        service.searchProducts("x", null, pageable);
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).search(eq("x"), isNull(), captor.capture());
+
+        Sort.Order order = captor.getValue().getSort().iterator().next();
+        assertEquals("created_at", order.getProperty());
+        assertEquals(Sort.Direction.DESC, order.getDirection());
+    }
+
+    @Test
+    void searchProducts_sinSort_seUsaNameAsc() {
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Product> productPage = new PageImpl<>(List.of(), pageable, 0);
+
+        when(repository.search(any(), any(), any(Pageable.class)))
+            .thenReturn(productPage);
+
+        service.searchProducts("x", null, pageable);
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).search(eq("x"), isNull(), captor.capture());
+
+        Sort sort = captor.getValue().getSort();
+        assertTrue(sort.isSorted());
+        Sort.Order order = sort.iterator().next();
+        assertEquals("name", order.getProperty());
+        assertEquals(Sort.Direction.ASC, order.getDirection());
     }
 }
