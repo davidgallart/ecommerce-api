@@ -1,8 +1,8 @@
 package com.david.ecommerce.infrastructure.controller.users;
 
-import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.users.UsersUseCase;
 import com.david.ecommerce.infrastructure.controller.users.request.UserRequest;
+import com.david.ecommerce.infrastructure.controller.users.response.UsersResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.users.UsersMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -27,13 +27,13 @@ public class UsersController {
 
 
     @GetMapping("/all")
-    public ResponseEntity<List<Users>> register() {
-        return ResponseEntity.ok(service.findAllUsers());
+    public ResponseEntity<List<UsersResponse>> listAllUsers() {
+        return ResponseEntity.ok(mapper.toResponse(service.findAllUsers()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Users> findUserById(@PathVariable UUID id) {
-        return ResponseEntity.ok(service.findUserById(id));
+    public ResponseEntity<UsersResponse> findUserById(@PathVariable UUID id) {
+        return ResponseEntity.ok(mapper.toResponse(service.findUserById(id)));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
