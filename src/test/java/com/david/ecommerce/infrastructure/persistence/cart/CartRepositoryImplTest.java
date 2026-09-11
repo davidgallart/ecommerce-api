@@ -175,8 +175,7 @@ class CartRepositoryImplTest {
         when(itemJpaRepository.createItem(
             item.getCartId(),
             item.getProductId(),
-            item.getQuantity(),
-            item.getUnitPrice()
+            item.getQuantity()
         )).thenReturn(1);
 
         int result = repository.createCartItem(item);
@@ -186,8 +185,7 @@ class CartRepositoryImplTest {
         verify(itemJpaRepository).createItem(
             item.getCartId(),
             item.getProductId(),
-            item.getQuantity(),
-            item.getUnitPrice()
+            item.getQuantity()
         );
     }
 
@@ -218,8 +216,7 @@ class CartRepositoryImplTest {
         verify(itemJpaRepository).updateItem(
             cartId,
             productId,
-            3,
-            BigDecimal.valueOf(20)
+            3
         );
     }
 

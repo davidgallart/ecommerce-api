@@ -8,26 +8,23 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUID> {
     String CREATE_ITEM = """
-        INSERT INTO cart_items
+        INSERT INTO cart_items (cart_id, product_id, quantity)
         SELECT
             :cartId,
             p.id,
-            :quantity,
-            :unitPrice
+            :quantity
         FROM products p
         WHERE p.id = :productId
           AND p.stock >= :quantity
         ON CONFLICT (cart_id, product_id)
         DO UPDATE SET
-            quantity = cart_items.quantity + EXCLUDED.quantity,
-            unit_price = EXCLUDED.unit_price
+            quantity = cart_items.quantity + EXCLUDED.quantity
         WHERE (
             cart_items.quantity + EXCLUDED.quantity
         ) <= (
@@ -42,14 +39,18 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
          where cart_id = :cartId
         """;
     String FIND_ALL_ITEMS = """
-         select cart_id as cartId, product_id as productId, quantity, unit_price as unitPrice from cart_items
+         select ci.cart_id as cartId, ci.product_id as productId, ci.quantity, p.price as unitPrice
+         from cart_items ci
+         left join products p on p.id = ci.product_id
         """;
     String FIND_ITEM_BY_PRODUCT_ID = """
-        select cart_id as cartId, product_id as productId, quantity, unit_price as unitPrice from cart_items
-        where product_id = :productId and cart_id = :cartId
+        select ci.cart_id as cartId, ci.product_id as productId, ci.quantity, p.price as unitPrice
+        from cart_items ci
+        left join products p on p.id = ci.product_id
+        where ci.product_id = :productId and ci.cart_id = :cartId
         """;
     String UPDATE_ITEM = """
-        Update cart_items set quantity = :quantity, unit_price = :unitPrice
+        Update cart_items set quantity = :quantity
         where cart_id = :cartId and  product_id = :productId
         """;
     String DELETE_ITEM = """
@@ -63,7 +64,7 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
     @Modifying
     @Transactional
     int createItem(@Param("cartId") UUID cartId, @Param("productId") UUID productId,
-                   @Param("quantity") Integer quantity, @Param("unitPrice") BigDecimal unitPrice);
+                   @Param("quantity") Integer quantity);
 
     @Query(name = "CartItem.findAllItems", nativeQuery = true)
     List<CartItem> findItems();
@@ -80,8 +81,7 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
     @Transactional
     void updateItem(@Param("cartId") UUID cartId,
                    @Param("productId") UUID productId,
-                   @Param("quantity") Integer quantity,
-                   @Param("unitPrice") BigDecimal unitPrice);
+                   @Param("quantity") Integer quantity);
 
     @Query(value = DELETE_ITEM, nativeQuery = true)
     @Modifying
