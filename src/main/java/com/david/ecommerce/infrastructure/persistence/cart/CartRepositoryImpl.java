@@ -61,7 +61,7 @@ public class CartRepositoryImpl implements CartRepository {
 
     @Override
     public int createCartItem(CartItem cartItem) {
-        return itemJpaRepository.createItem(cartItem.getCartId(), cartItem.getProductId(), cartItem.getQuantity(), cartItem.getUnitPrice());
+        return itemJpaRepository.createItem(cartItem.getCartId(), cartItem.getProductId(), cartItem.getQuantity());
     }
 
     @Override
@@ -71,7 +71,8 @@ public class CartRepositoryImpl implements CartRepository {
 
     @Override
     public void updateCartItem(UUID cartId, UUID productId, Integer quantity, BigDecimal unitPrice) {
-        itemJpaRepository.updateItem(cartId, productId, quantity, unitPrice);
+        // El precio siempre se lee de products (no se persiste en cart_items)
+        itemJpaRepository.updateItem(cartId, productId, quantity);
     }
 
     @Override
