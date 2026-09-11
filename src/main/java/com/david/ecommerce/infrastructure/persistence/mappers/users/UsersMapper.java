@@ -2,6 +2,7 @@ package com.david.ecommerce.infrastructure.persistence.mappers.users;
 
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.infrastructure.controller.users.request.UserRequest;
+import com.david.ecommerce.infrastructure.controller.users.response.UsersResponse;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import org.mapstruct.Mapper;
 
@@ -15,5 +16,9 @@ public interface UsersMapper {
 
     Users toDomain(UserRequest request);
     UsersEntity toEntity(Users user);
+
+    UsersResponse toResponse(Users user);
+
+    List<UsersResponse> toResponse(List<Users> users);
 
 }
