@@ -8,6 +8,7 @@ import com.david.ecommerce.infrastructure.controller.cart.response.CartResponse;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartItemMapper;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartMapper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -52,7 +53,7 @@ public class CartController {
     @PostMapping("/items")
     public ResponseEntity<CartItemResponse> createCartItem(
         @AuthenticationPrincipal UsersEntity user,
-        @RequestBody CartItemRequest request) {
+        @Valid @RequestBody CartItemRequest request) {
         return ResponseEntity.ok(
             itemMapper.toResponse(service.createCartItem(user.getId(),
                 itemMapper.toDomain(request))));
@@ -61,7 +62,7 @@ public class CartController {
     @PutMapping("/items")
     public ResponseEntity<Void> updateCartItem(
         @AuthenticationPrincipal UsersEntity user,
-        @RequestBody CartItemRequest request) {
+        @Valid @RequestBody CartItemRequest request) {
         service.updateCartItem(user.getId(), itemMapper.toDomain(request));
         return ResponseEntity.noContent().build();
 

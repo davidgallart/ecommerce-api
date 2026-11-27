@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.product;
 
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.out.product.ProductRepository;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ import org.springframework.data.domain.Sort;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import java.util.NoSuchElementException;
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -292,7 +293,7 @@ class ProductServiceTest {
             .thenReturn(Optional.empty());
 
         assertThrows(
-            NoSuchElementException.class,
+            NotFoundException.class,
             () -> service.changeStatus(id)
         );
 

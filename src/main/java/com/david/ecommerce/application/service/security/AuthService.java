@@ -1,5 +1,7 @@
 package com.david.ecommerce.application.service.security;
 
+import com.david.ecommerce.domain.exceptions.ConflictException;
+import com.david.ecommerce.domain.exceptions.InvalidCredentialsException;
 import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.infrastructure.controller.users.request.LoginRequest;
@@ -31,7 +33,7 @@ public class AuthService {
     public void register(RegisterRequest req) {
 
         if (userRepository.findByEmail(req.email).isPresent()) {
-            throw new RuntimeException("Email already in use");
+            throw new ConflictException("Email already in use");
         }
 
         UsersEntity user = new UsersEntity();
@@ -52,10 +54,10 @@ public class AuthService {
     public AuthResponse login(LoginRequest req) {
 
         UsersEntity user = userRepository.findByEmail(req.email)
-            .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+            .orElseThrow(() -> new InvalidCredentialsException());
 
         if (!passwordEncoder.matches(req.password, user.getPasswordHash())) {
-            throw new RuntimeException("Invalid credentials");
+            throw new InvalidCredentialsException();
         }
 
         String token = jwtService.generateToken(user);

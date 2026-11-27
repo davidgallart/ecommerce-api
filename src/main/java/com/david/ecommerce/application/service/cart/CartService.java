@@ -1,6 +1,9 @@
 package com.david.ecommerce.application.service.cart;
 
 import com.david.ecommerce.application.service.product.ProductService;
+import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
@@ -51,7 +54,7 @@ public class CartService implements CartUseCase {
     @Override
     public CartItem createCartItem(UUID userId, CartItem item) {
         if (item.getQuantity() == null || item.getQuantity() <= 0) {
-            throw new RuntimeException("Quantity must be greater than 0");
+            throw new InvalidInputException("Quantity must be greater than 0");
         }
         Cart cart = getCart(userId);
         item.setCartId(cart.getId());
@@ -61,7 +64,7 @@ public class CartService implements CartUseCase {
         if (create == 1) {
             return item;
         } else {
-            throw new RuntimeException(item.toString());
+            throw new BusinessRuleViolationException("Not enough stock available for this product");
         }
     }
 
@@ -92,7 +95,7 @@ public class CartService implements CartUseCase {
         Cart cart = getCart(userId);
 
         CartItem item = repository.getCartItem(cart.getId(), productId)
-            .orElseThrow(() -> new RuntimeException("Cart item not found"));
+            .orElseThrow(() -> new NotFoundException("Cart item not found"));
 
         repository.deleteCartItem(item.getCartId(), item.getProductId());
         repository.touchCart(cart.getId());
@@ -100,6 +103,6 @@ public class CartService implements CartUseCase {
 
     private Cart getCart(UUID userId) {
         return repository.getCartByUserId(userId)
-            .orElseThrow(() -> new RuntimeException("Cart not found"));
+            .orElseThrow(() -> new NotFoundException("Cart not found"));
     }
 }

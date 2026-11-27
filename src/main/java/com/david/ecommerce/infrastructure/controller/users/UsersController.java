@@ -4,6 +4,7 @@ import com.david.ecommerce.domain.ports.in.users.UsersUseCase;
 import com.david.ecommerce.infrastructure.controller.users.request.UserRequest;
 import com.david.ecommerce.infrastructure.controller.users.response.UsersResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.users.UsersMapper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,7 +39,7 @@ public class UsersController {
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<Void> modifyCategory(@PathVariable UUID id, @RequestBody UserRequest request) {
+    public ResponseEntity<Void> modifyCategory(@PathVariable UUID id, @Valid @RequestBody UserRequest request) {
         service.updateUser(id, mapper.toDomain(request));
         return ResponseEntity.noContent().build();
     }

@@ -47,7 +47,7 @@ public class AddressController {
     @PostMapping
     public ResponseEntity<AddressResponse> saveAddress(
         @AuthenticationPrincipal UsersEntity user,
-        @RequestBody AddressRequest request) {
+        @Valid @RequestBody AddressRequest request) {
         Address address = service.save(user.getId(), mapper.toDomain(request));
 
         return ResponseEntity.status(HttpStatus.CREATED)
