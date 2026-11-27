@@ -4,6 +4,7 @@ import com.david.ecommerce.application.service.security.AuthService;
 import com.david.ecommerce.infrastructure.controller.users.request.LoginRequest;
 import com.david.ecommerce.infrastructure.controller.users.request.RegisterRequest;
 import com.david.ecommerce.infrastructure.controller.users.response.AuthResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,12 +20,12 @@ public class AuthController {
 
 
     @PostMapping("/register")
-    public void register(@RequestBody RegisterRequest req) {
+    public void register(@Valid @RequestBody RegisterRequest req) {
         authService.register(req);
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@RequestBody LoginRequest req) {
+    public AuthResponse login(@Valid @RequestBody LoginRequest req) {
         return authService.login(req);
     }
 }

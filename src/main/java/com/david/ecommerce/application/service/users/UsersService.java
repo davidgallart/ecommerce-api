@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.users;
 
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.users.UsersUseCase;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
@@ -21,11 +22,8 @@ public class UsersService implements UsersUseCase {
 
     @Override
     public Users findUserById(UUID id) {
-        try {
-            return repository.findUserById(id).get();
-        } catch (RuntimeException e) {
-            throw new RuntimeException("User with id " + id + " not found");
-        }
+        return repository.findUserById(id)
+            .orElseThrow(() -> new NotFoundException("User with id " + id + " not found"));
     }
 
     @Override
@@ -33,7 +31,7 @@ public class UsersService implements UsersUseCase {
         int updated =
             repository.updateUser(id, user);
         if (updated == 0) {
-            throw new RuntimeException("User with id " + id + " not found");
+            throw new NotFoundException("User with id " + id + " not found");
         }
     }
 
@@ -42,7 +40,7 @@ public class UsersService implements UsersUseCase {
         try {
             repository.deleteUser(id);
         } catch (RuntimeException e) {
-            throw new RuntimeException("User with id " + id + " not found");
+            throw new NotFoundException("User with id " + id + " not found");
         }
 
 

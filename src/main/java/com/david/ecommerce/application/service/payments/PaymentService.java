@@ -1,5 +1,9 @@
 package com.david.ecommerce.application.service.payments;
 
+import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.ConflictException;
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.order.Order;
 import com.david.ecommerce.domain.model.order.OrderStatus;
 import com.david.ecommerce.domain.model.payments.Payment;
@@ -42,23 +46,23 @@ public class PaymentService implements PaymentUseCase {
     @Transactional
     public Payment payOrder(UUID orderId, UUID userId, PaymentMethod method, String cardNumber) {
         if (method == null) {
-            throw new RuntimeException("Payment method is required");
+            throw new InvalidInputException("Payment method is required");
         }
         if (method == PaymentMethod.CARD) {
             if (cardNumber == null || cardNumber.isBlank()) {
-                throw new RuntimeException("Card number is required");
+                throw new InvalidInputException("Card number is required");
             }
             if (!cardNumber.replaceAll("[\\s-]", "").matches("\\d{13,19}")) {
-                throw new RuntimeException("Invalid card number: it must contain between 13 and 19 digits");
+                throw new InvalidInputException("Invalid card number: it must contain between 13 and 19 digits");
             }
         }
 
         Order order = orderService.findOrderForUser(orderId, userId);
         if (order.getStatus() != OrderStatus.PENDING) {
-            throw new RuntimeException("Order cannot be paid in status " + order.getStatus());
+            throw new BusinessRuleViolationException("Order cannot be paid in status " + order.getStatus());
         }
         if (repository.findSuccessfulPaymentByOrderId(orderId).isPresent()) {
-            throw new RuntimeException("Order is already paid");
+            throw new ConflictException("Order is already paid");
         }
 
         PaymentResult result = paymentGateway.charge(order.getTotalAmount(), order.getCurrency(), method, cardNumber);
@@ -92,11 +96,11 @@ public class PaymentService implements PaymentUseCase {
     @Transactional
     public Payment refundOrder(UUID orderId) {
         Payment payment = repository.findSuccessfulPaymentByOrderId(orderId)
-            .orElseThrow(() -> new RuntimeException("No successful payment found for this order"));
+            .orElseThrow(() -> new NotFoundException("No successful payment found for this order"));
 
         PaymentResult result = paymentGateway.refund(payment.getAmount(), "EUR");
         if (result.status() != PaymentStatus.REFUNDED) {
-            throw new RuntimeException("Refund failed: " + result.message());
+            throw new BusinessRuleViolationException("Refund failed: " + result.message());
         }
 
         repository.updateStatus(payment.getId(), PaymentStatus.REFUNDED);

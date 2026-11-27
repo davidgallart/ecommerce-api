@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.address;
 
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.ports.in.address.AddressUseCase;
 import com.david.ecommerce.domain.ports.out.address.AddressRepository;
@@ -27,7 +28,7 @@ public class AddressService implements AddressUseCase {
         List<Address> addresses = repository.findAddressByUserId(userId);
 
         if (addresses.isEmpty()) {
-            throw new RuntimeException("Address not found for this user");
+            throw new NotFoundException("Address not found for this user");
 
         }
         return addresses;
@@ -50,7 +51,7 @@ public class AddressService implements AddressUseCase {
         int updatedRows = repository.update(addressId, userId, address);
 
         if (updatedRows == 0) {
-            throw new RuntimeException("Address not found");
+            throw new NotFoundException("Address not found");
         }
 
     }
@@ -62,7 +63,7 @@ public class AddressService implements AddressUseCase {
         int deletedRows = repository.deleteAddress(addressId, userId);
 
         if (deletedRows == 0) {
-            throw new RuntimeException("Address not found");
+            throw new NotFoundException("Address not found");
         }
     }
 }

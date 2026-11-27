@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.category;
 
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.category.Category;
 import com.david.ecommerce.domain.ports.in.category.CategoryUseCase;
 import com.david.ecommerce.domain.ports.out.category.CategoryRepository;
@@ -20,12 +21,8 @@ public class CategoryService implements CategoryUseCase {
 
     @Override
     public Category findById(Integer id) {
-        try {
-            return repository.findById(id).get();
-
-        } catch (Exception e) {
-            throw new RuntimeException("Category not found");
-        }
+        return repository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Category not found"));
     }
 
     @Override

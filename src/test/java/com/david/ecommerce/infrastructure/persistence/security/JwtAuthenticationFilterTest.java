@@ -2,6 +2,7 @@ package com.david.ecommerce.infrastructure.persistence.security;
 
 import com.david.ecommerce.application.service.security.JwtService;
 import com.david.ecommerce.domain.model.users.Role;
+import com.david.ecommerce.infrastructure.config.SecurityErrorHandler;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
 import jakarta.servlet.FilterChain;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Optional;
@@ -21,6 +23,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -43,6 +47,9 @@ class JwtAuthenticationFilterTest {
 
     @Mock
     private FilterChain chain;
+
+    @Mock
+    private SecurityErrorHandler securityErrorHandler;
 
     @InjectMocks
     private JwtAuthenticationFilter filter;
@@ -115,8 +122,8 @@ class JwtAuthenticationFilterTest {
 
         filter.doFilterInternal(request, response, chain);
 
-        verify(response)
-            .setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        verify(securityErrorHandler)
+            .write(eq(response), eq(HttpStatus.UNAUTHORIZED), anyString(), eq(request));
 
         verify(chain, never())
             .doFilter(any(), any());

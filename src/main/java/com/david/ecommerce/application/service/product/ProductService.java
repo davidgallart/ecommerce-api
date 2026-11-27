@@ -1,6 +1,8 @@
 package com.david.ecommerce.application.service.product;
 
 import com.david.ecommerce.application.service.order.OrderTotalItems;
+import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.product.Product;
@@ -49,22 +51,13 @@ public class ProductService implements ProductUseCase {
 
     @Override
     public Product getProductById(UUID id) {
-        try {
-            return repository.getProductById(id).orElseThrow();
-
-        } catch (RuntimeException e) {
-            throw new RuntimeException("Product with id " + id + " not found");
-        }
+        return findProductOrThrow(id);
     }
 
     @Override
     public Product getProductBySlug(String slug) {
-        try {
-            return repository.getProductBySlug(slug).orElseThrow();
-
-        } catch (RuntimeException e) {
-            throw new RuntimeException("Product with SLUG " + slug + " not found");
-        }
+        return repository.getProductBySlug(slug)
+            .orElseThrow(() -> new NotFoundException("Product with SLUG " + slug + " not found"));
     }
 
     @Override
@@ -76,20 +69,20 @@ public class ProductService implements ProductUseCase {
     public void updateProduct(UUID id, Product request) {
         int updated = repository.update(id, request);
         if (updated == 0) {
-            throw new RuntimeException("Product with id " + id + " not found");
+            throw new NotFoundException("Product with id " + id + " not found");
         }
     }
 
     @Override
     public void changeStatus(UUID id) {
-        Product product = repository.getProductById(id).orElseThrow();
+        Product product = findProductOrThrow(id);
         repository.changeStatus(id, !product.getActive());
 
     }
 
     @Override
     public void checkItem(CartItem cartItem) {
-        Product product = repository.getProductById(cartItem.getProductId()).orElseThrow();
+        Product product = findProductOrThrow(cartItem.getProductId());
         checkProductToCart(product, cartItem);
     }
 
@@ -100,8 +93,7 @@ public class ProductService implements ProductUseCase {
         List<OrderItem> items = new ArrayList<>();
         for (CartItem item : cartItems) {
 
-            Product product = repository.getProductById(item.getProductId())
-                .orElseThrow();
+            Product product = findProductOrThrow(item.getProductId());
 
             checkProductToCart(product, item);
 
@@ -120,11 +112,16 @@ public class ProductService implements ProductUseCase {
         return new OrderTotalItems(totalAmount, items);
     }
 
+    private Product findProductOrThrow(UUID id) {
+        return repository.getProductById(id)
+            .orElseThrow(() -> new NotFoundException("Product with id " + id + " not found"));
+    }
+
     private void checkProductToCart(Product product, CartItem item) {
         if (!product.getActive()) {
-            throw new RuntimeException("Item currently not available");
+            throw new BusinessRuleViolationException("Item currently not available");
         } else if (item.getQuantity() > product.getStock()) {
-            throw new RuntimeException("The stock of this product demanded is not currently available");
+            throw new BusinessRuleViolationException("The stock of this product demanded is not currently available");
         }
     }
 

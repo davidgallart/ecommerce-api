@@ -1,5 +1,7 @@
 package com.david.ecommerce.application.service.order;
 
+import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.order.Order;
@@ -57,13 +59,13 @@ public class OrderService implements OrderUseCase {
     public Order createOrder(UUID userId, UUID addressId) {
         Cart cart = cartService.getCartByUserId(userId);
         if (cart.getItems().isEmpty()) {
-            throw new RuntimeException("Cart is empty");
+            throw new BusinessRuleViolationException("Cart is empty");
         }
         List<Address> allAddress = addressService.findAddressByUserId(userId);
         Address address = allAddress.stream()
             .filter(a -> a.getId().equals(addressId))
             .findFirst()
-            .orElseThrow(() -> new RuntimeException("Address not found"));
+            .orElseThrow(() -> new NotFoundException("Address not found"));
         UUID orderId = UUID.randomUUID();
         OrderTotalItems totalItems = productService.checkoutCart(cart.getItems(), orderId);
 
@@ -71,7 +73,7 @@ public class OrderService implements OrderUseCase {
         try {
             shippingAddressJson = objectMapper.writeValueAsString(address);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException("Error serializing shipping address", e);
+            throw new IllegalStateException("Error serializing shipping address", e);
         }
 
         Instant now = Instant.now();
@@ -102,7 +104,7 @@ public class OrderService implements OrderUseCase {
     public Order findOrderForUser(UUID orderId, UUID userId) {
         Order order = findOrderById(orderId);
         if (!order.getUserId().equals(userId)) {
-            throw new RuntimeException("Order not found");
+            throw new NotFoundException("Order not found");
         }
         return order;
     }
@@ -110,7 +112,7 @@ public class OrderService implements OrderUseCase {
     @Override
     public Order findOrderById(UUID orderId) {
         return repository.findOrderById(orderId)
-            .orElseThrow(() -> new RuntimeException("Order not found"));
+            .orElseThrow(() -> new NotFoundException("Order not found"));
     }
 
     @Override
@@ -118,7 +120,7 @@ public class OrderService implements OrderUseCase {
         Order order = findOrderById(orderId);
         Set<OrderStatus> allowed = ALLOWED_TRANSITIONS.get(order.getStatus());
         if (allowed == null || !allowed.contains(status)) {
-            throw new RuntimeException(
+            throw new BusinessRuleViolationException(
                 "Invalid status transition from " + order.getStatus() + " to " + status);
         }
         repository.updateStatus(orderId, status);

@@ -9,6 +9,7 @@ import com.david.ecommerce.infrastructure.controller.order.response.OrderRespons
 import com.david.ecommerce.infrastructure.controller.response.PageResponse;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.mappers.order.OrderMapper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -37,7 +38,7 @@ public class OrderController {
 
     @PostMapping("/checkout")
     public ResponseEntity<OrderResponse> checkout(@AuthenticationPrincipal UsersEntity user,
-                                                  @RequestBody OrderRequest request) {
+                                                  @Valid @RequestBody OrderRequest request) {
         Order order = service.createOrder(user.getId(), request.getAddressId());
         return ResponseEntity.ok(orderMapper.toResponse(order));
     }
@@ -85,7 +86,7 @@ public class OrderController {
     @PutMapping("/{orderId}/status")
     public ResponseEntity<Void> updateOrderStatus(
         @PathVariable UUID orderId,
-        @RequestBody OrderStatusRequest request) {
+        @Valid @RequestBody OrderStatusRequest request) {
 
         service.updateOrderStatus(orderId, request.status());
         return ResponseEntity.noContent().build();

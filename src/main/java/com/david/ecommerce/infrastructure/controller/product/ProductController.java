@@ -6,6 +6,7 @@ import com.david.ecommerce.infrastructure.controller.product.request.ProductRequ
 import com.david.ecommerce.infrastructure.controller.product.response.ProductResponse;
 import com.david.ecommerce.infrastructure.controller.response.PageResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMapper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -79,14 +80,14 @@ public class ProductController {
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/create")
-    public ResponseEntity<Product> createProduct(@RequestBody ProductRequest request) {
+    public ResponseEntity<Product> createProduct(@Valid @RequestBody ProductRequest request) {
 
         return ResponseEntity.ok(service.createProduct(mapper.toDomain(request)));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<Void> updateProduct(@PathVariable UUID id, @RequestBody ProductRequest request) {
+    public ResponseEntity<Void> updateProduct(@PathVariable UUID id, @Valid @RequestBody ProductRequest request) {
         service.updateProduct(id, mapper.toDomain(request));
         return ResponseEntity.ok().build();
     }
