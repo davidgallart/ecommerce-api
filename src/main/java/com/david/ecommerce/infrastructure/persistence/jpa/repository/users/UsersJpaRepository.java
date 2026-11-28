@@ -11,13 +11,21 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UsersJpaRepository extends JpaRepository<UsersEntity, UUID> {
+    String UPDATE_PROFILE = """
+        UPDATE users
+        SET email = COALESCE(CAST(:email AS varchar), email),
+            first_name = COALESCE(CAST(:firstName AS varchar), first_name),
+            last_name = COALESCE(CAST(:lastName AS varchar), last_name)
+        WHERE id = :id
+        """;
+
     String UPDATE_USER = """
-         UPDATE users
-        SET email = :email,
-          first_name = :firstName,
-         last_name = :lastName,
-         role = :role
-         WHERE id = :id
+        UPDATE users
+        SET email = COALESCE(CAST(:email AS varchar), email),
+            first_name = COALESCE(CAST(:firstName AS varchar), first_name),
+            last_name = COALESCE(CAST(:lastName AS varchar), last_name),
+            role = COALESCE(CAST(:role AS varchar), role)
+        WHERE id = :id
         """;
 
     Optional<UsersEntity> findByEmail(String email);
@@ -26,8 +34,14 @@ public interface UsersJpaRepository extends JpaRepository<UsersEntity, UUID> {
 
     @Modifying
     @Transactional
+    @Query(value = UPDATE_PROFILE, nativeQuery = true)
+    int updateProfile(@Param("id") UUID id, @Param("email") String email,
+                      @Param("firstName") String firstName, @Param("lastName") String lastName);
+
+    @Modifying
+    @Transactional
     @Query(value = UPDATE_USER, nativeQuery = true)
     int update(@Param("id") UUID id, @Param("email") String email,
-               @Param("firstName") String firstName, @Param("lastName") String lastName);
-
+               @Param("firstName") String firstName, @Param("lastName") String lastName,
+               @Param("role") String role);
 }

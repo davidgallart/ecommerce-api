@@ -1,7 +1,8 @@
 package com.david.ecommerce.infrastructure.persistence.mappers.users;
 
 import com.david.ecommerce.domain.model.users.Users;
-import com.david.ecommerce.infrastructure.controller.users.request.UserRequest;
+import com.david.ecommerce.infrastructure.controller.users.request.AdminUpdateUserRequest;
+import com.david.ecommerce.infrastructure.controller.users.request.UpdateProfileRequest;
 import com.david.ecommerce.infrastructure.controller.users.response.UsersResponse;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import org.mapstruct.Mapper;
@@ -14,7 +15,10 @@ public interface UsersMapper {
 
     Users toDomain(UsersEntity entities);
 
-    Users toDomain(UserRequest request);
+    Users toDomain(UpdateProfileRequest request);
+
+    Users toDomain(AdminUpdateUserRequest request);
+
     UsersEntity toEntity(Users user);
 
     UsersResponse toResponse(Users user);
