@@ -29,8 +29,19 @@ public class UsersRepositoryImpl implements UsersRepository {
     }
 
     @Override
+    public Optional<Users> findUserByEmail(String email) {
+        return repository.findByEmail(email).map(mapper::toDomain);
+    }
+
+    @Override
+    public int updateProfile(UUID id, Users user) {
+        return repository.updateProfile(id, user.getEmail(), user.getFirstName(), user.getLastName());
+    }
+
+    @Override
     public int updateUser(UUID id, Users user) {
-        return repository.update(id, user.getEmail(), user.getFirstName(), user.getLastName());
+        return repository.update(id, user.getEmail(), user.getFirstName(), user.getLastName(),
+            user.getRole() == null ? null : user.getRole().name());
     }
 
     @Override

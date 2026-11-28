@@ -19,6 +19,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -112,7 +113,8 @@ class UsersRepositoryImplTest {
             id,
             user.getEmail(),
             user.getFirstName(),
-            user.getLastName()
+            user.getLastName(),
+            "CUSTOMER"
         )).thenReturn(1);
 
         int result = repository.updateUser(id, user);
@@ -123,8 +125,44 @@ class UsersRepositoryImplTest {
             id,
             user.getEmail(),
             user.getFirstName(),
-            user.getLastName()
+            user.getLastName(),
+            "CUSTOMER"
         );
+    }
+
+    @Test
+    void updateProfile_ok_doesNotTouchRole() {
+        UUID id = UUID.randomUUID();
+        Users user = new Users(id, "email@email.com", "password", Role.ADMIN, "Nombre", "Apellido", Instant.now());
+
+        when(jpaRepository.updateProfile(id, "email@email.com", "Nombre", "Apellido")).thenReturn(1);
+
+        assertEquals(1, repository.updateProfile(id, user));
+
+        verify(jpaRepository).updateProfile(id, "email@email.com", "Nombre", "Apellido");
+        verifyNoMoreInteractions(jpaRepository);
+    }
+
+    @Test
+    void updateUser_withoutRole_passesNullRole() {
+        UUID id = UUID.randomUUID();
+        Users user = new Users(id, null, null, null, "Nombre", null, null);
+
+        when(jpaRepository.update(id, null, "Nombre", null, null)).thenReturn(1);
+
+        assertEquals(1, repository.updateUser(id, user));
+        verify(jpaRepository).update(id, null, "Nombre", null, null);
+    }
+
+    @Test
+    void findUserByEmail_ok() {
+        UsersEntity entity = new UsersEntity();
+        Users user = new Users();
+
+        when(jpaRepository.findByEmail("email@email.com")).thenReturn(Optional.of(entity));
+        when(mapper.toDomain(entity)).thenReturn(user);
+
+        assertEquals(Optional.of(user), repository.findUserByEmail("email@email.com"));
     }
 
     @Test

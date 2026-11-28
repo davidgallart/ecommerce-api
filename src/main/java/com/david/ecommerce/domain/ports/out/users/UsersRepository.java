@@ -7,8 +7,16 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UsersRepository {
+
     List<Users> findAllUsers();
+
     Optional<Users> findUserById(UUID id);
+
+    Optional<Users> findUserByEmail(String email);
+
+    int updateProfile(UUID id, Users user);
+
     int updateUser(UUID id, Users user);
+
     void deleteUser(UUID id);
 }

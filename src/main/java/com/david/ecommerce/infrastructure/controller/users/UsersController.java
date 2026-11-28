@@ -1,13 +1,16 @@
 package com.david.ecommerce.infrastructure.controller.users;
 
 import com.david.ecommerce.domain.ports.in.users.UsersUseCase;
-import com.david.ecommerce.infrastructure.controller.users.request.UserRequest;
+import com.david.ecommerce.infrastructure.controller.users.request.AdminUpdateUserRequest;
+import com.david.ecommerce.infrastructure.controller.users.request.UpdateProfileRequest;
 import com.david.ecommerce.infrastructure.controller.users.response.UsersResponse;
+import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.mappers.users.UsersMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,29 +29,43 @@ public class UsersController {
     private final UsersUseCase service;
     private final UsersMapper mapper;
 
-
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/all")
     public ResponseEntity<List<UsersResponse>> listAllUsers() {
         return ResponseEntity.ok(mapper.toResponse(service.findAllUsers()));
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<UsersResponse> findMe(@AuthenticationPrincipal UsersEntity user) {
+        return ResponseEntity.ok(mapper.toResponse(service.findUserById(user.getId())));
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<UsersResponse> findUserById(@PathVariable UUID id) {
         return ResponseEntity.ok(mapper.toResponse(service.findUserById(id)));
     }
 
+    @PutMapping("/me")
+    public ResponseEntity<UsersResponse> updateMe(@AuthenticationPrincipal UsersEntity user,
+                                                  @Valid @RequestBody UpdateProfileRequest request) {
+        return ResponseEntity.ok(mapper.toResponse(
+            service.updateProfile(user.getId(), mapper.toDomain(request))));
+    }
+
     @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<Void> modifyCategory(@PathVariable UUID id, @Valid @RequestBody UserRequest request) {
-        service.updateUser(id, mapper.toDomain(request));
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<UsersResponse> updateUser(@AuthenticationPrincipal UsersEntity admin,
+                                                    @PathVariable UUID id,
+                                                    @Valid @RequestBody AdminUpdateUserRequest request) {
+        return ResponseEntity.ok(mapper.toResponse(
+            service.updateUser(id, mapper.toDomain(request), admin.getId())));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCategory(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
         service.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
-
 }
