@@ -1,6 +1,6 @@
 package com.david.ecommerce.application.service.security;
 
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
+import com.david.ecommerce.domain.model.users.Users;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -26,7 +26,7 @@ public class JwtService {
         this.expiration = expiration * 60_000L;
     }
 
-    public String generateToken(UsersEntity user) {
+    public String generateToken(Users user) {
         Date now = new Date();
         Date exp = new Date(now.getTime() + expiration);
 

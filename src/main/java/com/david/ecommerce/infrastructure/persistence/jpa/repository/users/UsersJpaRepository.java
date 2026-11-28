@@ -1,6 +1,7 @@
 package com.david.ecommerce.infrastructure.persistence.jpa.repository.users;
 
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
+import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -29,6 +30,13 @@ public interface UsersJpaRepository extends JpaRepository<UsersEntity, UUID> {
         """;
 
     Optional<UsersEntity> findByEmail(String email);
+
+    @Query("""
+        SELECT new com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser(u.id, u.email, u.role)
+        FROM UsersEntity u
+        WHERE u.id = :id
+        """)
+    Optional<AuthenticatedUser> findAuthenticatedUserById(@Param("id") UUID id);
 
     Optional<UsersEntity> findById(UUID id);
 

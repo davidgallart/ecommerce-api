@@ -1,11 +1,11 @@
 package com.david.ecommerce.application.service.security;
 
+import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
+import com.david.ecommerce.domain.ports.out.users.UsersRepository;
 import com.david.ecommerce.infrastructure.controller.users.request.LoginRequest;
 import com.david.ecommerce.infrastructure.controller.users.request.RegisterRequest;
 import com.david.ecommerce.infrastructure.controller.users.response.AuthResponse;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
-import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 class AuthServiceTest {
 
     @Mock
-    private UsersJpaRepository userRepository;
+    private UsersRepository userRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -52,7 +52,7 @@ class AuthServiceTest {
             "Apellido"
         );
 
-        when(userRepository.findByEmail(request.email))
+        when(userRepository.findUserByEmail(request.email))
             .thenReturn(Optional.empty());
 
         when(passwordEncoder.encode(request.password))
@@ -60,9 +60,9 @@ class AuthServiceTest {
 
         assertDoesNotThrow(() -> service.register(request));
 
-        verify(userRepository).findByEmail(request.email);
+        verify(userRepository).findUserByEmail(request.email);
         verify(passwordEncoder).encode(request.password);
-        verify(userRepository).save(any(UsersEntity.class));
+        verify(userRepository).createUser(any(Users.class));
         verify(cartService).createCart(any(UUID.class));
     }
 
@@ -75,9 +75,9 @@ class AuthServiceTest {
             "Apellido"
         );
 
-        UsersEntity user = new UsersEntity();
+        Users user = new Users();
 
-        when(userRepository.findByEmail(request.email))
+        when(userRepository.findUserByEmail(request.email))
             .thenReturn(Optional.of(user));
 
         RuntimeException exception = assertThrows(
@@ -90,8 +90,8 @@ class AuthServiceTest {
             exception.getMessage()
         );
 
-        verify(userRepository).findByEmail(request.email);
-        verify(userRepository, never()).save(any());
+        verify(userRepository).findUserByEmail(request.email);
+        verify(userRepository, never()).createUser(any());
         verify(cartService, never()).createCart(any());
     }
 
@@ -102,11 +102,11 @@ class AuthServiceTest {
             "password"
         );
 
-        UsersEntity user = new UsersEntity();
+        Users user = new Users();
         user.setEmail(request.email);
         user.setPasswordHash("encoded");
 
-        when(userRepository.findByEmail(request.email))
+        when(userRepository.findUserByEmail(request.email))
             .thenReturn(Optional.of(user));
 
         when(passwordEncoder.matches(
@@ -122,7 +122,7 @@ class AuthServiceTest {
         assertNotNull(result);
         assertEquals("jwt-token", result.getAccessToken());
 
-        verify(userRepository).findByEmail(request.email);
+        verify(userRepository).findUserByEmail(request.email);
         verify(passwordEncoder).matches(
             request.password,
             user.getPasswordHash()
@@ -137,7 +137,7 @@ class AuthServiceTest {
             "password"
         );
 
-        when(userRepository.findByEmail(request.email))
+        when(userRepository.findUserByEmail(request.email))
             .thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(
@@ -150,7 +150,7 @@ class AuthServiceTest {
             exception.getMessage()
         );
 
-        verify(userRepository).findByEmail(request.email);
+        verify(userRepository).findUserByEmail(request.email);
         verify(jwtService, never()).generateToken(any());
     }
 
@@ -161,10 +161,10 @@ class AuthServiceTest {
             "password"
         );
 
-        UsersEntity user = new UsersEntity();
+        Users user = new Users();
         user.setPasswordHash("encoded");
 
-        when(userRepository.findByEmail(request.email))
+        when(userRepository.findUserByEmail(request.email))
             .thenReturn(Optional.of(user));
 
         when(passwordEncoder.matches(
@@ -182,7 +182,7 @@ class AuthServiceTest {
             exception.getMessage()
         );
 
-        verify(userRepository).findByEmail(request.email);
+        verify(userRepository).findUserByEmail(request.email);
         verify(passwordEncoder).matches(
             request.password,
             user.getPasswordHash()

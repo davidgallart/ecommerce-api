@@ -3,7 +3,6 @@ package com.david.ecommerce.infrastructure.persistence.security;
 import com.david.ecommerce.application.service.security.JwtService;
 import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.infrastructure.config.SecurityErrorHandler;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
@@ -117,7 +116,7 @@ class JwtAuthenticationFilterTest {
         when(jwtService.extractUserId("token"))
             .thenReturn(userId);
 
-        when(repository.findById(userId))
+        when(repository.findAuthenticatedUserById(userId))
             .thenReturn(Optional.empty());
 
         filter.doFilterInternal(request, response, chain);
@@ -137,9 +136,7 @@ class JwtAuthenticationFilterTest {
     void authentication_ok() throws Exception {
         UUID userId = UUID.randomUUID();
 
-        UsersEntity user = new UsersEntity();
-        user.setId(userId);
-        user.setRole(Role.CUSTOMER);
+        AuthenticatedUser user = new AuthenticatedUser(userId, "email@email.com", Role.CUSTOMER);
 
         when(request.getHeader("Authorization"))
             .thenReturn("Bearer token");
@@ -150,7 +147,7 @@ class JwtAuthenticationFilterTest {
         when(jwtService.extractUserId("token"))
             .thenReturn(userId);
 
-        when(repository.findById(userId))
+        when(repository.findAuthenticatedUserById(userId))
             .thenReturn(Optional.of(user));
 
         filter.doFilterInternal(request, response, chain);

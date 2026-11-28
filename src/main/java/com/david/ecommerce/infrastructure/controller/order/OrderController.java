@@ -7,8 +7,8 @@ import com.david.ecommerce.infrastructure.controller.order.request.OrderRequest;
 import com.david.ecommerce.infrastructure.controller.order.request.OrderStatusRequest;
 import com.david.ecommerce.infrastructure.controller.order.response.OrderResponse;
 import com.david.ecommerce.infrastructure.controller.response.PageResponse;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.mappers.order.OrderMapper;
+import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -37,22 +37,22 @@ public class OrderController {
     private final OrderMapper orderMapper;
 
     @PostMapping("/checkout")
-    public ResponseEntity<OrderResponse> checkout(@AuthenticationPrincipal UsersEntity user,
+    public ResponseEntity<OrderResponse> checkout(@AuthenticationPrincipal AuthenticatedUser user,
                                                   @Valid @RequestBody OrderRequest request) {
-        Order order = service.createOrder(user.getId(), request.getAddressId());
+        Order order = service.createOrder(user.id(), request.getAddressId());
         return ResponseEntity.ok(orderMapper.toResponse(order));
     }
 
     @GetMapping
     public ResponseEntity<PageResponse<OrderResponse>> findMyOrders(
-        @AuthenticationPrincipal UsersEntity user,
+        @AuthenticationPrincipal AuthenticatedUser user,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
         @RequestParam(defaultValue = "createdAt") String sort,
         @RequestParam(defaultValue = "desc") String direction) {
 
         Pageable pageable = buildPageable(page, size, sort, direction);
-        Page<OrderResponse> result = service.findOrdersByUserId(user.getId(), pageable)
+        Page<OrderResponse> result = service.findOrdersByUserId(user.id(), pageable)
             .map(orderMapper::toResponse);
         return ResponseEntity.ok(PageResponse.from(result));
     }
@@ -60,11 +60,11 @@ public class OrderController {
     @GetMapping("/{orderId}")
     public ResponseEntity<OrderResponse> findOrderById(
         @PathVariable UUID orderId,
-        @AuthenticationPrincipal UsersEntity user) {
+        @AuthenticationPrincipal AuthenticatedUser user) {
 
-        Order order = user.getRole() == Role.ADMIN
+        Order order = user.role() == Role.ADMIN
             ? service.findOrderById(orderId)
-            : service.findOrderForUser(orderId, user.getId());
+            : service.findOrderForUser(orderId, user.id());
         return ResponseEntity.ok(orderMapper.toResponse(order));
     }
 

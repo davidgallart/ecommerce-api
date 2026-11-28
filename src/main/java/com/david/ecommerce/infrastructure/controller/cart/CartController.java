@@ -5,9 +5,9 @@ import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.infrastructure.controller.cart.request.CartItemRequest;
 import com.david.ecommerce.infrastructure.controller.cart.response.CartItemResponse;
 import com.david.ecommerce.infrastructure.controller.cart.response.CartResponse;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartItemMapper;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartMapper;
+import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -35,35 +35,29 @@ public class CartController {
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/all")
-    public ResponseEntity<List<Cart>> findAllCarts() {
-
-        return ResponseEntity.ok(service.getAllCart());
+    public ResponseEntity<List<CartResponse>> findAllCarts() {
+        return ResponseEntity.ok(service.getAllCart().stream().map(this::toResponse).toList());
     }
 
     @GetMapping("/items")
-    public ResponseEntity<CartResponse> findACart(@AuthenticationPrincipal UsersEntity user) {
-        Cart cart = service.getCartByUserId(user.getId());
-        List<CartItemResponse> itemResponse = itemMapper.toResponse(cart.getItems());
-        CartResponse response = cartMapper.toResponse(cart);
-        response.setItems(itemResponse);
-
-        return ResponseEntity.ok(response);
+    public ResponseEntity<CartResponse> findACart(@AuthenticationPrincipal AuthenticatedUser user) {
+        return ResponseEntity.ok(toResponse(service.getCartByUserId(user.id())));
     }
 
     @PostMapping("/items")
     public ResponseEntity<CartItemResponse> createCartItem(
-        @AuthenticationPrincipal UsersEntity user,
+        @AuthenticationPrincipal AuthenticatedUser user,
         @Valid @RequestBody CartItemRequest request) {
         return ResponseEntity.ok(
-            itemMapper.toResponse(service.createCartItem(user.getId(),
+            itemMapper.toResponse(service.createCartItem(user.id(),
                 itemMapper.toDomain(request))));
     }
 
     @PutMapping("/items")
     public ResponseEntity<Void> updateCartItem(
-        @AuthenticationPrincipal UsersEntity user,
+        @AuthenticationPrincipal AuthenticatedUser user,
         @Valid @RequestBody CartItemRequest request) {
-        service.updateCartItem(user.getId(), itemMapper.toDomain(request));
+        service.updateCartItem(user.id(), itemMapper.toDomain(request));
         return ResponseEntity.noContent().build();
 
     }
@@ -71,15 +65,21 @@ public class CartController {
     @DeleteMapping("/items/{itemId}")
     public ResponseEntity<Void> deleteCartItem(
         @PathVariable UUID itemId,
-        @AuthenticationPrincipal UsersEntity user) {
-        service.deleteCartItem(user.getId(), itemId);
+        @AuthenticationPrincipal AuthenticatedUser user) {
+        service.deleteCartItem(user.id(), itemId);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/items")
-    public ResponseEntity<Void> cleanAllCart(@AuthenticationPrincipal UsersEntity user) {
-        service.cleanCart(user.getId());
+    public ResponseEntity<Void> cleanAllCart(@AuthenticationPrincipal AuthenticatedUser user) {
+        service.cleanCart(user.id());
         return ResponseEntity.noContent().build();
+    }
+
+    private CartResponse toResponse(Cart cart) {
+        CartResponse response = cartMapper.toResponse(cart);
+        response.setItems(itemMapper.toResponse(cart.getItems()));
+        return response;
     }
 
 }

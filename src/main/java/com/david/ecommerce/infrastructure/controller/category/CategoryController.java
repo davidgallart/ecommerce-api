@@ -1,8 +1,8 @@
 package com.david.ecommerce.infrastructure.controller.category;
 
-import com.david.ecommerce.domain.model.category.Category;
 import com.david.ecommerce.domain.ports.in.category.CategoryUseCase;
 import com.david.ecommerce.infrastructure.controller.category.request.CategoryRequest;
+import com.david.ecommerce.infrastructure.controller.category.response.CategoryResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.category.CategoryMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,20 +28,19 @@ public class CategoryController {
 
 
     @GetMapping("/all")
-    public ResponseEntity<List<Category>> findAllCategories() {
-        return ResponseEntity.ok(service.findAll());
+    public ResponseEntity<List<CategoryResponse>> findAllCategories() {
+        return ResponseEntity.ok(mapper.toResponse(service.findAll()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Category> findCategoryById(@PathVariable Integer id) {
-        return ResponseEntity.ok(service.findById(id));
+    public ResponseEntity<CategoryResponse> findCategoryById(@PathVariable Integer id) {
+        return ResponseEntity.ok(mapper.toResponse(service.findById(id)));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/create")
-    public ResponseEntity<Category> createCategory(@Valid @RequestBody CategoryRequest category) {
-
-        return ResponseEntity.ok(service.saveCategory(mapper.toDomain(category)));
+    public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryRequest category) {
+        return ResponseEntity.ok(mapper.toResponse(service.saveCategory(mapper.toDomain(category))));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")

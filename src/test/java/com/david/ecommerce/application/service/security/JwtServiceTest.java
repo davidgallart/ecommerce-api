@@ -1,7 +1,7 @@
 package com.david.ecommerce.application.service.security;
 
 import com.david.ecommerce.domain.model.users.Role;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
+import com.david.ecommerce.domain.model.users.Users;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -18,7 +18,7 @@ class JwtServiceTest {
 
     @Test
     void generateToken_ok() {
-        UsersEntity user = new UsersEntity();
+        Users user = new Users();
         user.setId(UUID.randomUUID());
         user.setEmail("email@email.com");
         user.setRole(Role.CUSTOMER);
@@ -31,7 +31,7 @@ class JwtServiceTest {
 
     @Test
     void isValid_ok() {
-        UsersEntity user = new UsersEntity();
+        Users user = new Users();
         user.setId(UUID.randomUUID());
         user.setEmail("email@email.com");
         user.setRole(Role.CUSTOMER);
@@ -54,7 +54,7 @@ class JwtServiceTest {
     void extractUserId_ok() {
         UUID id = UUID.randomUUID();
 
-        UsersEntity user = new UsersEntity();
+        Users user = new Users();
         user.setId(id);
         user.setEmail("email@email.com");
         user.setRole(Role.CUSTOMER);
@@ -70,7 +70,7 @@ class JwtServiceTest {
     void generateAndValidate_ok() {
         UUID id = UUID.randomUUID();
 
-        UsersEntity user = new UsersEntity();
+        Users user = new Users();
         user.setId(id);
         user.setEmail("email@email.com");
         user.setRole(Role.CUSTOMER);

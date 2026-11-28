@@ -155,6 +155,18 @@ class UsersRepositoryImplTest {
     }
 
     @Test
+    void createUser_ok() {
+        Users user = new Users();
+        UsersEntity entity = new UsersEntity();
+
+        when(mapper.toEntity(user)).thenReturn(entity);
+
+        repository.createUser(user);
+
+        verify(jpaRepository).save(entity);
+    }
+
+    @Test
     void findUserByEmail_ok() {
         UsersEntity entity = new UsersEntity();
         Users user = new Users();

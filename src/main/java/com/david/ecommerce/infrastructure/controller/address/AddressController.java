@@ -4,8 +4,8 @@ import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.ports.in.address.AddressUseCase;
 import com.david.ecommerce.infrastructure.controller.address.request.AddressRequest;
 import com.david.ecommerce.infrastructure.controller.address.response.AddressResponse;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.mappers.address.AddressMapper;
+import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -39,16 +39,16 @@ public class AddressController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AddressResponse>> findAddress(@AuthenticationPrincipal UsersEntity user) {
+    public ResponseEntity<List<AddressResponse>> findAddress(@AuthenticationPrincipal AuthenticatedUser user) {
 
-        return ResponseEntity.ok(mapper.toResponse(service.findAddressByUserId(user.getId())));
+        return ResponseEntity.ok(mapper.toResponse(service.findAddressByUserId(user.id())));
     }
 
     @PostMapping
     public ResponseEntity<AddressResponse> saveAddress(
-        @AuthenticationPrincipal UsersEntity user,
+        @AuthenticationPrincipal AuthenticatedUser user,
         @Valid @RequestBody AddressRequest request) {
-        Address address = service.save(user.getId(), mapper.toDomain(request));
+        Address address = service.save(user.id(), mapper.toDomain(request));
 
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(mapper.toResponse(address));
@@ -56,19 +56,19 @@ public class AddressController {
 
     @PutMapping("/{addressId}")
     public ResponseEntity<Void> updateAddress(
-        @AuthenticationPrincipal UsersEntity user,
+        @AuthenticationPrincipal AuthenticatedUser user,
         @PathVariable UUID addressId,
         @Valid @RequestBody AddressRequest request
     ) {
-        service.update(addressId, user.getId(), mapper.toDomain(request));
+        service.update(addressId, user.id(), mapper.toDomain(request));
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{addressId}")
     public ResponseEntity<Void> deleteAddress(
-        @AuthenticationPrincipal UsersEntity user,
+        @AuthenticationPrincipal AuthenticatedUser user,
         @PathVariable UUID addressId) {
-        service.delete(addressId, user.getId());
+        service.delete(addressId, user.id());
         return ResponseEntity.noContent().build();
 
     }

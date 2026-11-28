@@ -4,8 +4,8 @@ import com.david.ecommerce.domain.ports.in.users.UsersUseCase;
 import com.david.ecommerce.infrastructure.controller.users.request.AdminUpdateUserRequest;
 import com.david.ecommerce.infrastructure.controller.users.request.UpdateProfileRequest;
 import com.david.ecommerce.infrastructure.controller.users.response.UsersResponse;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import com.david.ecommerce.infrastructure.persistence.mappers.users.UsersMapper;
+import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -36,8 +36,8 @@ public class UsersController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UsersResponse> findMe(@AuthenticationPrincipal UsersEntity user) {
-        return ResponseEntity.ok(mapper.toResponse(service.findUserById(user.getId())));
+    public ResponseEntity<UsersResponse> findMe(@AuthenticationPrincipal AuthenticatedUser user) {
+        return ResponseEntity.ok(mapper.toResponse(service.findUserById(user.id())));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -47,19 +47,19 @@ public class UsersController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<UsersResponse> updateMe(@AuthenticationPrincipal UsersEntity user,
+    public ResponseEntity<UsersResponse> updateMe(@AuthenticationPrincipal AuthenticatedUser user,
                                                   @Valid @RequestBody UpdateProfileRequest request) {
         return ResponseEntity.ok(mapper.toResponse(
-            service.updateProfile(user.getId(), mapper.toDomain(request))));
+            service.updateProfile(user.id(), mapper.toDomain(request))));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<UsersResponse> updateUser(@AuthenticationPrincipal UsersEntity admin,
+    public ResponseEntity<UsersResponse> updateUser(@AuthenticationPrincipal AuthenticatedUser admin,
                                                     @PathVariable UUID id,
                                                     @Valid @RequestBody AdminUpdateUserRequest request) {
         return ResponseEntity.ok(mapper.toResponse(
-            service.updateUser(id, mapper.toDomain(request), admin.getId())));
+            service.updateUser(id, mapper.toDomain(request), admin.id())));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
