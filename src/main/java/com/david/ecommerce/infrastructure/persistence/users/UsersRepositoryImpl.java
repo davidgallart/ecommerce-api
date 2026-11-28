@@ -24,6 +24,11 @@ public class UsersRepositoryImpl implements UsersRepository {
     }
 
     @Override
+    public void createUser(Users user) {
+        repository.save(mapper.toEntity(user));
+    }
+
+    @Override
     public Optional<Users> findUserById(UUID id) {
         return repository.findById(id).map(mapper::toDomain);
     }

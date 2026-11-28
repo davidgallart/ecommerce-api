@@ -10,6 +10,8 @@ public interface UsersRepository {
 
     List<Users> findAllUsers();
 
+    void createUser(Users user);
+
     Optional<Users> findUserById(UUID id);
 
     Optional<Users> findUserByEmail(String email);

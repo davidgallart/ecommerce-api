@@ -1,8 +1,11 @@
 package com.david.ecommerce.infrastructure.controller.product.response;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
 
 public record ProductResponse(
+    UUID id,
     String name,
     String slug,
     String description,
@@ -10,6 +13,9 @@ public record ProductResponse(
     String currency,
     Integer stock,
     String sku,
-    Integer categoryId
+    Boolean active,
+    Integer categoryId,
+    Instant createdAt,
+    Instant updatedAt
 ) {
 }

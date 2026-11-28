@@ -13,6 +13,7 @@ import java.util.UUID;
 @Setter
 public class CartResponse {
     private UUID id;
+    private UUID userId;
     private List<CartItemResponse> items;
     private BigDecimal total;
 }

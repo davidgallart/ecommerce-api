@@ -35,9 +35,8 @@ public class ProductController {
 
 
     @GetMapping("/all")
-    public ResponseEntity<List<Product>> findAllProducts() {
-
-        return ResponseEntity.ok(service.getAllProducts());
+    public ResponseEntity<List<ProductResponse>> findAllProducts() {
+        return ResponseEntity.ok(mapper.toResponse(service.getAllProducts()));
     }
 
     @GetMapping("/search")
@@ -61,28 +60,24 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> findProductById(@PathVariable UUID id) {
-
-        return ResponseEntity.ok(service.getProductById(id));
+    public ResponseEntity<ProductResponse> findProductById(@PathVariable UUID id) {
+        return ResponseEntity.ok(mapper.toResponse(service.getProductById(id)));
     }
 
     @GetMapping("/{order}/{dir}")
-    public ResponseEntity<List<Product>> findProductOrdered(@PathVariable String order, @PathVariable String dir) {
-
-        return ResponseEntity.ok(service.getProductsOrderBy(order, dir));
+    public ResponseEntity<List<ProductResponse>> findProductOrdered(@PathVariable String order, @PathVariable String dir) {
+        return ResponseEntity.ok(mapper.toResponse(service.getProductsOrderBy(order, dir)));
     }
 
     @GetMapping("/slug/{slug}")
-    public ResponseEntity<Product> findProductBySlug(@PathVariable String slug) {
-
-        return ResponseEntity.ok(service.getProductBySlug(slug));
+    public ResponseEntity<ProductResponse> findProductBySlug(@PathVariable String slug) {
+        return ResponseEntity.ok(mapper.toResponse(service.getProductBySlug(slug)));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/create")
-    public ResponseEntity<Product> createProduct(@Valid @RequestBody ProductRequest request) {
-
-        return ResponseEntity.ok(service.createProduct(mapper.toDomain(request)));
+    public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody ProductRequest request) {
+        return ResponseEntity.ok(mapper.toResponse(service.createProduct(mapper.toDomain(request))));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
