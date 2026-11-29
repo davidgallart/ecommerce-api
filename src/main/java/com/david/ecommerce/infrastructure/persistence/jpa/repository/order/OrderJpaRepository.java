@@ -42,6 +42,7 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
         SET status = :status,
             updated_at = :updatedAt
         WHERE id = :id
+          AND status = :currentStatus
         """;
 
     @Query(value = CREATE_ORDER, nativeQuery = true)
@@ -55,8 +56,8 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
     @Modifying
     @Transactional
     @Query(value = UPDATE_STATUS, nativeQuery = true)
-    int updateStatus(@Param("id") UUID id, @Param("status") String status,
-                     @Param("updatedAt") Instant updatedAt);
+    int updateStatus(@Param("id") UUID id, @Param("currentStatus") String currentStatus,
+                     @Param("status") String status, @Param("updatedAt") Instant updatedAt);
 
     Page<OrderEntity> findByUserId(UUID userId, Pageable pageable);
 
