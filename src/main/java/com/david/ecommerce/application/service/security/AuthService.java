@@ -43,7 +43,8 @@ public class AuthService {
             Role.CUSTOMER,
             req.firstName,
             req.lastName,
-            Instant.now()
+            Instant.now(),
+            true
         );
 
         userRepository.createUser(user);
@@ -56,6 +57,10 @@ public class AuthService {
 
         Users user = userRepository.findUserByEmail(req.email)
             .orElseThrow(InvalidCredentialsException::new);
+
+        if (!Boolean.TRUE.equals(user.getActive())) {
+            throw new InvalidCredentialsException();
+        }
 
         if (!passwordEncoder.matches(req.password, user.getPasswordHash())) {
             throw new InvalidCredentialsException();

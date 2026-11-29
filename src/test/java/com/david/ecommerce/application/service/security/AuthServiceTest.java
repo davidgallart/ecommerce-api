@@ -105,6 +105,7 @@ class AuthServiceTest {
         Users user = new Users();
         user.setEmail(request.email);
         user.setPasswordHash("encoded");
+        user.setActive(true);
 
         when(userRepository.findUserByEmail(request.email))
             .thenReturn(Optional.of(user));
@@ -155,6 +156,23 @@ class AuthServiceTest {
     }
 
     @Test
+    void login_inactiveUser_error() {
+        LoginRequest request = new LoginRequest("email@email.com", "password");
+
+        Users user = new Users();
+        user.setEmail(request.email);
+        user.setPasswordHash("encoded");
+        user.setActive(false);
+
+        when(userRepository.findUserByEmail(request.email)).thenReturn(Optional.of(user));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> service.login(request));
+
+        assertEquals("Invalid credentials", exception.getMessage());
+        verify(jwtService, never()).generateToken(any());
+    }
+
+    @Test
     void login_badPassword_error() {
         LoginRequest request = new LoginRequest(
             "email@email.com",
@@ -163,6 +181,7 @@ class AuthServiceTest {
 
         Users user = new Users();
         user.setPasswordHash("encoded");
+        user.setActive(true);
 
         when(userRepository.findUserByEmail(request.email))
             .thenReturn(Optional.of(user));

@@ -20,5 +20,5 @@ public interface UsersRepository {
 
     int updateUser(UUID id, Users user);
 
-    void deleteUser(UUID id);
+    void deactivateUser(UUID id);
 }

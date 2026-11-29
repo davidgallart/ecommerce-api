@@ -63,7 +63,8 @@ class UsersRepositoryImplTest {
             Role.CUSTOMER,
             "Nombre",
             "Apellido",
-            Instant.now()
+            Instant.now(),
+            true
         );
 
         when(jpaRepository.findById(id))
@@ -106,7 +107,8 @@ class UsersRepositoryImplTest {
             Role.CUSTOMER,
             "Nombre",
             "Apellido",
-            Instant.now()
+            Instant.now(),
+            true
         );
 
         when(jpaRepository.update(
@@ -133,7 +135,7 @@ class UsersRepositoryImplTest {
     @Test
     void updateProfile_ok_doesNotTouchRole() {
         UUID id = UUID.randomUUID();
-        Users user = new Users(id, "email@email.com", "password", Role.ADMIN, "Nombre", "Apellido", Instant.now());
+        Users user = new Users(id, "email@email.com", "password", Role.ADMIN, "Nombre", "Apellido", Instant.now(), true);
 
         when(jpaRepository.updateProfile(id, "email@email.com", "Nombre", "Apellido")).thenReturn(1);
 
@@ -146,7 +148,7 @@ class UsersRepositoryImplTest {
     @Test
     void updateUser_withoutRole_passesNullRole() {
         UUID id = UUID.randomUUID();
-        Users user = new Users(id, null, null, null, "Nombre", null, null);
+        Users user = new Users(id, null, null, null, "Nombre", null, null, null);
 
         when(jpaRepository.update(id, null, "Nombre", null, null)).thenReturn(1);
 
@@ -178,11 +180,11 @@ class UsersRepositoryImplTest {
     }
 
     @Test
-    void deleteUser_ok() {
+    void deactivateUser_ok() {
         UUID id = UUID.randomUUID();
 
-        repository.deleteUser(id);
+        repository.deactivateUser(id);
 
-        verify(jpaRepository).deleteById(id);
+        verify(jpaRepository).deactivate(id);
     }
 }

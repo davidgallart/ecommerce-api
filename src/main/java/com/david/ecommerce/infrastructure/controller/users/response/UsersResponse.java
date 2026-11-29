@@ -11,6 +11,7 @@ public record UsersResponse(
     Role role,
     String firstName,
     String lastName,
-    Instant createdAt
+    Instant createdAt,
+    Boolean active
 ) {
 }

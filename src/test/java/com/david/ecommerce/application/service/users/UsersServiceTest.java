@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -46,7 +45,8 @@ class UsersServiceTest {
             Role.CUSTOMER,
             "Nombre",
             "Apellido",
-            Instant.now()
+            Instant.now(),
+            true
         );
 
         when(repository.findAllUsers()).thenReturn(List.of(user));
@@ -71,7 +71,8 @@ class UsersServiceTest {
             Role.CUSTOMER,
             "Nombre",
             "Apellido",
-            Instant.now()
+            Instant.now(),
+            true
         );
 
         when(repository.findUserById(id)).thenReturn(Optional.of(user));
@@ -102,7 +103,7 @@ class UsersServiceTest {
     }
 
     private Users buildUser(UUID id, String email, Role role) {
-        return new Users(id, email, "password", role, "Nombre", "Apellido", Instant.now());
+        return new Users(id, email, "password", role, "Nombre", "Apellido", Instant.now(), true);
     }
 
     @Test
@@ -162,7 +163,7 @@ class UsersServiceTest {
     @Test
     void updateProfile_onlyFirstName_doesNotCheckEmail() {
         UUID id = UUID.randomUUID();
-        Users data = new Users(null, null, null, null, "David", null, null);
+        Users data = new Users(null, null, null, null, "David", null, null, null);
 
         when(repository.updateProfile(id, data)).thenReturn(1);
         when(repository.findUserById(id)).thenReturn(Optional.of(buildUser(id, "email@email.com", Role.CUSTOMER)));
@@ -185,7 +186,7 @@ class UsersServiceTest {
     @Test
     void updateUser_onlyRole_ok() {
         UUID id = UUID.randomUUID();
-        Users data = new Users(null, null, null, Role.ADMIN, null, null, null);
+        Users data = new Users(null, null, null, Role.ADMIN, null, null, null, null);
 
         when(repository.updateUser(id, data)).thenReturn(1);
         when(repository.findUserById(id)).thenReturn(Optional.of(buildUser(id, "user@email.com", Role.ADMIN)));
@@ -197,7 +198,7 @@ class UsersServiceTest {
     @Test
     void updateUser_adminUpdatesOwnNameWithoutRole_ok() {
         UUID adminId = UUID.randomUUID();
-        Users data = new Users(null, null, null, null, "Nuevo", null, null);
+        Users data = new Users(null, null, null, null, "Nuevo", null, null, null);
 
         when(repository.updateUser(adminId, data)).thenReturn(1);
         when(repository.findUserById(adminId)).thenReturn(Optional.of(buildUser(adminId, "admin@email.com", Role.ADMIN)));
@@ -281,25 +282,24 @@ class UsersServiceTest {
     @Test
     void deleteUser_ok() {
         UUID id = UUID.randomUUID();
+        when(repository.findUserById(id)).thenReturn(Optional.of(buildUser(id, "a@a.com", Role.CUSTOMER)));
 
         assertDoesNotThrow(() -> service.deleteUser(id));
 
-        verify(repository).deleteUser(id);
+        verify(repository).deactivateUser(id);
     }
 
     @Test
-    void deleteUser_error() {
+    void deleteUser_notFound() {
         UUID id = UUID.randomUUID();
+        when(repository.findUserById(id)).thenReturn(Optional.empty());
 
-        doThrow(new RuntimeException()).when(repository).deleteUser(id);
-
-        RuntimeException exception = assertThrows(
-            RuntimeException.class,
+        NotFoundException exception = assertThrows(
+            NotFoundException.class,
             () -> service.deleteUser(id)
         );
 
         assertEquals("User with id " + id + " not found", exception.getMessage());
-
-        verify(repository).deleteUser(id);
+        verify(repository, never()).deactivateUser(any());
     }
 }

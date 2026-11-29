@@ -35,10 +35,16 @@ public interface UsersJpaRepository extends JpaRepository<UsersEntity, UUID> {
         SELECT new com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser(u.id, u.email, u.role)
         FROM UsersEntity u
         WHERE u.id = :id
+          AND u.active = true
         """)
     Optional<AuthenticatedUser> findAuthenticatedUserById(@Param("id") UUID id);
 
     Optional<UsersEntity> findById(UUID id);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE UsersEntity u SET u.active = false WHERE u.id = :id")
+    int deactivate(@Param("id") UUID id);
 
     @Modifying
     @Transactional
