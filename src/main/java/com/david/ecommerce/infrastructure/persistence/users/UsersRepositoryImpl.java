@@ -50,7 +50,7 @@ public class UsersRepositoryImpl implements UsersRepository {
     }
 
     @Override
-    public void deleteUser(UUID id) {
-        repository.deleteById(id);
+    public void deactivateUser(UUID id) {
+        repository.deactivate(id);
     }
 }

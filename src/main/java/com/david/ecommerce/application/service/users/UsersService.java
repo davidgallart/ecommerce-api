@@ -63,11 +63,8 @@ public class UsersService implements UsersUseCase {
 
     @Override
     public void deleteUser(UUID id) {
-        try {
-            repository.deleteUser(id);
-        } catch (RuntimeException e) {
-            throw new NotFoundException("User with id " + id + " not found");
-        }
+        findUserById(id);
+        repository.deactivateUser(id);
     }
 
     private void ensureEmailAvailable(String email, UUID userId) {
