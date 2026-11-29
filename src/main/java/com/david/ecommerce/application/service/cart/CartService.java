@@ -74,7 +74,7 @@ public class CartService implements CartUseCase {
         Cart cart = getCart(userId);
 
         repository.updateCartItem(cart.getId(), cartItem.getProductId(),
-            cartItem.getQuantity(), cartItem.getUnitPrice());
+            cartItem.getQuantity());
 
         repository.touchCart(cart.getId());
     }

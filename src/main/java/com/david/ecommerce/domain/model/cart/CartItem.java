@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 @Getter
@@ -16,5 +15,13 @@ public class CartItem {
     private UUID cartId;
     private UUID productId;
     private Integer quantity;
-    private BigDecimal unitPrice;
+    private Long unitPrice;
+    private String currency;
+
+    public Long lineTotal() {
+        if (unitPrice == null || quantity == null) {
+            return null;
+        }
+        return Math.multiplyExact(unitPrice, quantity.longValue());
+    }
 }

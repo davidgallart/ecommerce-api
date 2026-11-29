@@ -69,7 +69,7 @@ public class PaymentService implements PaymentUseCase {
         PaymentStatus status = result.status() == PaymentStatus.SUCCESS ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
 
         Payment payment = new Payment(UUID.randomUUID(), orderId, method, status,
-            order.getTotalAmount(), Instant.now());
+            order.getTotalAmount(), order.getCurrency(), Instant.now());
         repository.createPayment(payment);
 
         if (status == PaymentStatus.SUCCESS) {
@@ -98,7 +98,7 @@ public class PaymentService implements PaymentUseCase {
         Payment payment = repository.findSuccessfulPaymentByOrderId(orderId)
             .orElseThrow(() -> new NotFoundException("No successful payment found for this order"));
 
-        PaymentResult result = paymentGateway.refund(payment.getAmount(), "EUR");
+        PaymentResult result = paymentGateway.refund(payment.getAmount(), payment.getCurrency());
         if (result.status() != PaymentStatus.REFUNDED) {
             throw new BusinessRuleViolationException("Refund failed: " + result.message());
         }

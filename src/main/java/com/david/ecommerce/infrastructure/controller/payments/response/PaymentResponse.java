@@ -13,6 +13,7 @@ public record PaymentResponse(
     PaymentMethod method,
     PaymentStatus status,
     BigDecimal amount,
+    String currency,
     Instant createdAt
 ) {
 }

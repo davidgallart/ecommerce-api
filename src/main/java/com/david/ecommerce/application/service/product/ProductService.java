@@ -15,7 +15,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -89,7 +88,7 @@ public class ProductService implements ProductUseCase {
     @Override
     public OrderTotalItems checkoutCart(List<CartItem> cartItems, UUID orderId) {
 
-        BigDecimal totalAmount = BigDecimal.ZERO;
+        long totalAmount = 0;
         List<OrderItem> items = new ArrayList<>();
         for (CartItem item : cartItems) {
 
@@ -97,13 +96,10 @@ public class ProductService implements ProductUseCase {
 
             checkProductToCart(product, item);
 
-            totalAmount = totalAmount.add(
-                product.getPrice()
-                    .multiply(BigDecimal.valueOf(item.getQuantity()))
-            );
+            long lineTotal = Math.multiplyExact(product.getPrice(), item.getQuantity().longValue());
+            totalAmount = Math.addExact(totalAmount, lineTotal);
 
-            items.add(new OrderItem(UUID.randomUUID(), orderId, item.getProductId(), product.getName(), item.getUnitPrice(), item.getQuantity(), product.getPrice()
-                .multiply(BigDecimal.valueOf(item.getQuantity()))));
+            items.add(new OrderItem(UUID.randomUUID(), orderId, item.getProductId(), product.getName(), product.getPrice(), item.getQuantity(), lineTotal));
             product.setStock(product.getStock() - item.getQuantity());
 
             repository.updateForStock(item.getProductId(), product);

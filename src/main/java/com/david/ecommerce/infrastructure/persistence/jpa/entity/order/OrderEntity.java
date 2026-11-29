@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +28,7 @@ public class OrderEntity {
     private OrderStatus status;
 
     @Column(name = "total_amount", nullable = false)
-    private BigDecimal totalAmount;
+    private Long totalAmount;
 
     @Column(nullable = false)
     private String currency;

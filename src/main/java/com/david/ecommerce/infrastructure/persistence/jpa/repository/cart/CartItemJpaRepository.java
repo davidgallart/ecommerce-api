@@ -34,17 +34,17 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
         );
         """;
     String FIND_ITEMS = """
-         select cart_id as cartId, product_id as productId, quantity, p.price as unitPrice from cart_items ci
+         select cart_id as cartId, product_id as productId, quantity, p.price as unitPrice, p.currency as currency from cart_items ci
          left join products p on  p.id = ci.product_id
          where cart_id = :cartId
         """;
     String FIND_ALL_ITEMS = """
-         select ci.cart_id as cartId, ci.product_id as productId, ci.quantity, p.price as unitPrice
+         select ci.cart_id as cartId, ci.product_id as productId, ci.quantity, p.price as unitPrice, p.currency as currency
          from cart_items ci
          left join products p on p.id = ci.product_id
         """;
     String FIND_ITEM_BY_PRODUCT_ID = """
-        select ci.cart_id as cartId, ci.product_id as productId, ci.quantity, p.price as unitPrice
+        select ci.cart_id as cartId, ci.product_id as productId, ci.quantity, p.price as unitPrice, p.currency as currency
         from cart_items ci
         left join products p on p.id = ci.product_id
         where ci.product_id = :productId and ci.cart_id = :cartId

@@ -10,7 +10,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -46,7 +45,8 @@ class CartServiceTest {
             cartId,
             UUID.randomUUID(),
             2,
-            BigDecimal.valueOf(10)
+            1000L,
+            "EUR"
         );
 
         when(repository.getCarts()).thenReturn(List.of(cart, cart2));
@@ -78,7 +78,8 @@ class CartServiceTest {
             cartId,
             UUID.randomUUID(),
             1,
-            BigDecimal.valueOf(20)
+            2000L,
+            "EUR"
         );
 
         when(repository.getCartByUserId(userId)).thenReturn(Optional.of(cart));
@@ -130,7 +131,8 @@ class CartServiceTest {
             null,
             UUID.randomUUID(),
             1,
-            BigDecimal.valueOf(10)
+            1000L,
+            "EUR"
         );
 
         when(repository.getCartByUserId(userId)).thenReturn(Optional.empty());
@@ -159,7 +161,8 @@ class CartServiceTest {
             cartId,
             productId,
             3,
-            BigDecimal.valueOf(15)
+            1500L,
+            "EUR"
         );
 
         when(repository.getCartByUserId(userId)).thenReturn(Optional.of(cart));
@@ -170,8 +173,7 @@ class CartServiceTest {
         verify(repository, times(1)).updateCartItem(
             cartId,
             productId,
-            3,
-            BigDecimal.valueOf(15)
+            3
         );
         verify(repository, times(1)).touchCart(cartId);
     }
@@ -184,7 +186,8 @@ class CartServiceTest {
             null,
             UUID.randomUUID(),
             3,
-            BigDecimal.valueOf(15)
+            1500L,
+            "EUR"
         );
 
         when(repository.getCartByUserId(userId)).thenReturn(Optional.empty());
@@ -197,7 +200,7 @@ class CartServiceTest {
         assertEquals("Cart not found", exception.getMessage());
 
         verify(repository, times(1)).getCartByUserId(userId);
-        verify(repository, never()).updateCartItem(any(), any(), any(), any());
+        verify(repository, never()).updateCartItem(any(), any(), any());
         verify(repository, never()).touchCart(any());
     }
 
@@ -247,7 +250,8 @@ class CartServiceTest {
             cartId,
             productId,
             1,
-            BigDecimal.valueOf(10)
+            1000L,
+            "EUR"
         );
 
         when(repository.getCartByUserId(userId)).thenReturn(Optional.of(cart));

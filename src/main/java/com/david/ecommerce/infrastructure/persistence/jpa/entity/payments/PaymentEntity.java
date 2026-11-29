@@ -15,7 +15,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -40,7 +39,10 @@ public class PaymentEntity {
     private PaymentStatus status;
 
     @Column(nullable = false)
-    private BigDecimal amount;
+    private Long amount;
+
+    @Column(nullable = false)
+    private String currency;
 
     @Column(name = "created_at")
     private Instant createdAt;

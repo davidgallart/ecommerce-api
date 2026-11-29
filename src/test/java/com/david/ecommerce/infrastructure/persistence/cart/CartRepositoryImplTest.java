@@ -13,7 +13,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -169,7 +168,8 @@ class CartRepositoryImplTest {
             UUID.randomUUID(),
             UUID.randomUUID(),
             2,
-            BigDecimal.TEN
+            1000L,
+            "EUR"
         );
 
         when(itemJpaRepository.createItem(
@@ -209,8 +209,7 @@ class CartRepositoryImplTest {
         repository.updateCartItem(
             cartId,
             productId,
-            3,
-            BigDecimal.valueOf(20)
+            3
         );
 
         verify(itemJpaRepository).updateItem(

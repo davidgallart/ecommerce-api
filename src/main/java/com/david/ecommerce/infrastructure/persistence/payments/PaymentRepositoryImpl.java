@@ -23,7 +23,7 @@ public class PaymentRepositoryImpl implements PaymentRepository {
     public void createPayment(Payment payment) {
         paymentRepository.createPayment(payment.getId(), payment.getOrderId(),
             payment.getMethod().name(), payment.getStatus().name(),
-            payment.getAmount(), payment.getCreatedAt());
+            payment.getAmount(), payment.getCurrency(), payment.getCreatedAt());
     }
 
     @Override

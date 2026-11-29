@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,7 +48,7 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
     @Modifying(flushAutomatically = true)
     @Transactional
     void createOrder(@Param("id") UUID id, @Param("userId") UUID userId,
-                    @Param("status") String status, @Param("totalAmount") BigDecimal totalAmount,
+                    @Param("status") String status, @Param("totalAmount") Long totalAmount,
                     @Param("currency") String currency, @Param("shippingAddressSnapshot") String shippingAddressSnapshot,
                     @Param("createdAt") Instant createdAt, @Param("updatedAt") Instant updatedAt);
 

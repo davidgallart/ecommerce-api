@@ -3,7 +3,6 @@ package com.david.ecommerce.domain.ports.out.cart;
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,7 +26,7 @@ public interface CartRepository {
 
     void touchCart(UUID cartId);
 
-    void updateCartItem(UUID cartId, UUID productId, Integer quantity, BigDecimal unitPrice);
+    void updateCartItem(UUID cartId, UUID productId, Integer quantity);
 
     void deleteCartItem(UUID cartId, UUID productId);
 

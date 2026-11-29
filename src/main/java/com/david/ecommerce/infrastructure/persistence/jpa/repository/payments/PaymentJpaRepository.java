@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,6 +22,7 @@ public interface PaymentJpaRepository extends JpaRepository<PaymentEntity, UUID>
             method,
             status,
             amount,
+            currency,
             created_at
         ) VALUES (
             :id,
@@ -30,6 +30,7 @@ public interface PaymentJpaRepository extends JpaRepository<PaymentEntity, UUID>
             :method,
             :status,
             :amount,
+            :currency,
             :createdAt
         );
         """;
@@ -45,7 +46,8 @@ public interface PaymentJpaRepository extends JpaRepository<PaymentEntity, UUID>
     @Transactional
     void createPayment(@Param("id") UUID id, @Param("orderId") UUID orderId,
                        @Param("method") String method, @Param("status") String status,
-                       @Param("amount") BigDecimal amount, @Param("createdAt") Instant createdAt);
+                       @Param("amount") Long amount, @Param("currency") String currency,
+                       @Param("createdAt") Instant createdAt);
 
     @Query(value = UPDATE_STATUS, nativeQuery = true)
     @Modifying

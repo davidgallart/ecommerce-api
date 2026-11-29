@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository.FIND_ALL_ITEMS;
@@ -33,9 +32,8 @@ import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart
             @ColumnResult(name = "cartId", type = UUID.class),
             @ColumnResult(name = "productId", type = UUID.class),
             @ColumnResult(name = "quantity", type = Integer.class),
-            @ColumnResult(name = "unitPrice", type = BigDecimal.class)
-
-
+            @ColumnResult(name = "unitPrice", type = Long.class),
+            @ColumnResult(name = "currency", type = String.class)
         }
     )
 )

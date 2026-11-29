@@ -24,7 +24,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -69,7 +68,9 @@ class OrderServiceTest {
 
     private Cart buildCartWithItems() {
         Cart cart = new Cart(cartId, userId, Instant.now(), Instant.now());
-        CartItem item = new CartItem(cartId, productId, 2, BigDecimal.TEN);
+        CartItem item = new CartItem(cartId, productId, 2,
+            1000L,
+            "EUR");
         cart.setItems(List.of(item));
         return cart;
     }
@@ -84,8 +85,8 @@ class OrderServiceTest {
         Cart cart = buildCartWithItems();
         Address address = buildAddress();
         OrderItem orderItem = new OrderItem(UUID.randomUUID(), null, productId, "Producto",
-            BigDecimal.TEN, 2, BigDecimal.valueOf(20));
-        OrderTotalItems totalItems = new OrderTotalItems(BigDecimal.valueOf(20), List.of(orderItem));
+            1000L, 2, 2000L);
+        OrderTotalItems totalItems = new OrderTotalItems(2000L, List.of(orderItem));
 
         when(cartService.getCartByUserId(userId)).thenReturn(cart);
         when(addressService.findAddressByUserId(userId)).thenReturn(List.of(address));
@@ -95,7 +96,7 @@ class OrderServiceTest {
 
         assertNotNull(result);
         assertEquals(OrderStatus.PENDING, result.getStatus());
-        assertEquals(BigDecimal.valueOf(20), result.getTotalAmount());
+        assertEquals(2000L, result.getTotalAmount());
         assertEquals(userId, result.getUserId());
         assertEquals(1, result.getItems().size());
 
@@ -151,7 +152,7 @@ class OrderServiceTest {
     void findOrdersByUserId_ok() {
         Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
         Order order = new Order(UUID.randomUUID(), userId, OrderStatus.PENDING,
-            BigDecimal.valueOf(20), "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
         Page<Order> orderPage = new PageImpl<>(List.of(order), pageable, 1);
 
         when(repository.findOrdersByUserId(userId, pageable)).thenReturn(orderPage);
@@ -185,7 +186,7 @@ class OrderServiceTest {
     void findAllOrders_ok() {
         Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
         Order order = new Order(UUID.randomUUID(), userId, OrderStatus.PENDING,
-            BigDecimal.valueOf(20), "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
         Page<Order> orderPage = new PageImpl<>(List.of(order), pageable, 1);
 
         when(repository.findAllOrders(pageable)).thenReturn(orderPage);
@@ -202,7 +203,7 @@ class OrderServiceTest {
     void findOrderById_ok() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            BigDecimal.valueOf(20), "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -233,7 +234,7 @@ class OrderServiceTest {
     void findOrderForUser_ok() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            BigDecimal.valueOf(20), "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -250,7 +251,7 @@ class OrderServiceTest {
         UUID orderId = UUID.randomUUID();
         UUID otherUser = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            BigDecimal.valueOf(20), "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -267,7 +268,7 @@ class OrderServiceTest {
     void updateOrderStatus_ok() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            BigDecimal.valueOf(20), "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -281,7 +282,7 @@ class OrderServiceTest {
     void updateOrderStatus_invalidTransition_error() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            BigDecimal.valueOf(20), "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 

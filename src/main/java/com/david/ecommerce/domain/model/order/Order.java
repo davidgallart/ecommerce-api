@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -21,7 +20,7 @@ public class Order {
 
     private OrderStatus status;
 
-    private BigDecimal totalAmount;
+    private Long totalAmount;
 
     private String currency;
 

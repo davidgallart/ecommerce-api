@@ -15,7 +15,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
@@ -45,7 +44,7 @@ class ProductServiceTest {
             "Producto",
             "producto",
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",
@@ -73,7 +72,7 @@ class ProductServiceTest {
             "Producto",
             "producto",
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",
@@ -103,7 +102,7 @@ class ProductServiceTest {
             "Producto",
             "producto",
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",
@@ -148,7 +147,7 @@ class ProductServiceTest {
             "Producto",
             slug,
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",
@@ -191,7 +190,7 @@ class ProductServiceTest {
             "Producto",
             "producto",
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",
@@ -220,7 +219,7 @@ class ProductServiceTest {
             "Producto",
             "producto",
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",
@@ -246,7 +245,7 @@ class ProductServiceTest {
             "Producto",
             "producto",
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",
@@ -307,7 +306,7 @@ class ProductServiceTest {
             "Producto",
             "producto",
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",

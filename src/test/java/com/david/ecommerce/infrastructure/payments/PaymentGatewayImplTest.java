@@ -4,14 +4,13 @@ import com.david.ecommerce.domain.model.payments.PaymentMethod;
 import com.david.ecommerce.domain.model.payments.PaymentStatus;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PaymentGatewayImplTest {
 
     private final PaymentGatewayImpl gateway = new PaymentGatewayImpl();
-    private final BigDecimal amount = new BigDecimal("10.00");
+    private final Long amount = 1000L;
 
     @Test
     void charge_validCard_success() {
@@ -33,7 +32,7 @@ class PaymentGatewayImplTest {
 
     @Test
     void charge_zeroAmount_failed() {
-        assertEquals(PaymentStatus.FAILED, gateway.charge(BigDecimal.ZERO, "EUR", PaymentMethod.PAYPAL, null).status());
+        assertEquals(PaymentStatus.FAILED, gateway.charge(0L, "EUR", PaymentMethod.PAYPAL, null).status());
     }
 
     @Test

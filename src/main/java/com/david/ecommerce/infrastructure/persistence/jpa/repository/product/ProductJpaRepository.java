@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,7 +64,7 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
     @Query(value = UPDATE_PRODUCT, nativeQuery = true)
     int update(@Param("id") UUID id, @Param("name") String name,
                @Param("slug") String slug, @Param("description") String description,
-               @Param("price") BigDecimal price, @Param("currency") String currency,
+               @Param("price") Long price, @Param("currency") String currency,
                @Param("stock") Integer stock, @Param("sku") String sku,
                @Param("categoryId") Integer categoryId, @Param("updatedAt") Instant updatedAt,
                @Param("active") boolean active);

@@ -78,7 +78,7 @@ public class OrderService implements OrderUseCase {
 
         Instant now = Instant.now();
         Order order = new Order(orderId, userId, OrderStatus.PENDING, totalItems.getTotalAmount(),
-            "EUR", shippingAddressJson, totalItems.getItems(), now, now);
+            cart.currency(), shippingAddressJson, totalItems.getItems(), now, now);
 
         repository.createOrder(order);
 

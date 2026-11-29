@@ -10,7 +10,6 @@ import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -70,8 +69,7 @@ public class CartRepositoryImpl implements CartRepository {
     }
 
     @Override
-    public void updateCartItem(UUID cartId, UUID productId, Integer quantity, BigDecimal unitPrice) {
-        // El precio siempre se lee de products (no se persiste en cart_items)
+    public void updateCartItem(UUID cartId, UUID productId, Integer quantity) {
         itemJpaRepository.updateItem(cartId, productId, quantity);
     }
 
