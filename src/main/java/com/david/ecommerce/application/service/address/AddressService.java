@@ -24,14 +24,7 @@ public class AddressService implements AddressUseCase {
 
     @Override
     public List<Address> findAddressByUserId(UUID userId) {
-
-        List<Address> addresses = repository.findAddressByUserId(userId);
-
-        if (addresses.isEmpty()) {
-            throw new NotFoundException("Address not found for this user");
-
-        }
-        return addresses;
+        return repository.findAddressByUserId(userId);
     }
 
     @Override

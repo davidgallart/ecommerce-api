@@ -81,17 +81,14 @@ class AddressServiceTest {
     }
 
     @Test
-    void findAddressByUserId_error() {
+    void findAddressByUserId_withoutAddresses_returnsEmptyList() {
         UUID userId = UUID.randomUUID();
 
         when(repository.findAddressByUserId(userId)).thenReturn(List.of());
 
-        RuntimeException exception = assertThrows(
-            RuntimeException.class,
-            () -> service.findAddressByUserId(userId)
-        );
+        List<Address> result = service.findAddressByUserId(userId);
 
-        assertEquals("Address not found for this user", exception.getMessage());
+        assertTrue(result.isEmpty());
 
         verify(repository, times(1)).findAddressByUserId(userId);
     }
