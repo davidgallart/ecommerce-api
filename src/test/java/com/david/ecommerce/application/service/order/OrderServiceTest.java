@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.order;
 
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
@@ -142,6 +143,22 @@ class OrderServiceTest {
         RuntimeException exception = assertThrows(
             RuntimeException.class,
             () -> service.createOrder(userId, otherAddressId)
+        );
+
+        assertEquals("Address not found", exception.getMessage());
+        verify(productService, never()).checkoutCart(any(), any());
+    }
+
+    @Test
+    void createOrder_userWithoutAddresses_error() {
+        Cart cart = buildCartWithItems();
+
+        when(cartService.getCartByUserId(userId)).thenReturn(cart);
+        when(addressService.findAddressByUserId(userId)).thenReturn(List.of());
+
+        NotFoundException exception = assertThrows(
+            NotFoundException.class,
+            () -> service.createOrder(userId, UUID.randomUUID())
         );
 
         assertEquals("Address not found", exception.getMessage());
