@@ -59,7 +59,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
-    public int updateStatus(UUID id, OrderStatus status) {
-        return orderRepository.updateStatus(id, status.toString(), Instant.now());
+    public int updateStatus(UUID id, OrderStatus currentStatus, OrderStatus newStatus) {
+        return orderRepository.updateStatus(id, currentStatus.name(), newStatus.name(), Instant.now());
     }
 }

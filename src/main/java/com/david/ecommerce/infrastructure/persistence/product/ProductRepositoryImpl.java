@@ -8,6 +8,7 @@ import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMap
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,6 +25,11 @@ import java.util.UUID;
 public class ProductRepositoryImpl implements ProductRepository {
     private final ProductJpaRepository repository;
     private final ProductMapper mapper;
+
+    private static final Map<String, String> SORT_COLUMNS = Map.of(
+        "createdAt", "created_at",
+        "updatedAt", "updated_at"
+    );
 
     @Override
     public List<Product> getAllProducts() {
@@ -47,7 +54,7 @@ public class ProductRepositoryImpl implements ProductRepository {
         String pattern = (term == null || term.isBlank())
             ? "%"
             : "%" + term.strip() + "%";
-        return repository.searchProducts(pattern, categoryId, pageable)
+        return repository.searchProducts(pattern, categoryId, toColumnSort(pageable))
             .map(mapper::toDomain);
     }
 
@@ -82,12 +89,24 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
-    public int updateForStock(UUID id, Product product) {
-        return repository.updateForStock(id, product.getStock());
+    public int decreaseStock(UUID id, Integer quantity) {
+        return repository.decreaseStock(id, quantity);
+    }
+
+    @Override
+    public int increaseStock(UUID id, Integer quantity) {
+        return repository.increaseStock(id, quantity);
     }
 
     @Override
     public int changeStatus(UUID id, boolean status) {
         return repository.changeState(id, status);
+    }
+
+    private Pageable toColumnSort(Pageable pageable) {
+        Sort sort = Sort.by(pageable.getSort().stream()
+            .map(order -> order.withProperty(SORT_COLUMNS.getOrDefault(order.getProperty(), order.getProperty())))
+            .toList());
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
     }
 }

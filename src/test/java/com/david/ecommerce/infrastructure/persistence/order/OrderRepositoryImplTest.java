@@ -154,11 +154,11 @@ class OrderRepositoryImplTest {
     void updateStatus_ok() {
         UUID id = UUID.randomUUID();
 
-        when(orderRepository.updateStatus(eq(id), eq("PAID"), any(Instant.class))).thenReturn(1);
+        when(orderRepository.updateStatus(eq(id), eq("PENDING"), eq("PAID"), any(Instant.class))).thenReturn(1);
 
-        int result = repository.updateStatus(id, OrderStatus.PAID);
+        int result = repository.updateStatus(id, OrderStatus.PENDING, OrderStatus.PAID);
 
         assertEquals(1, result);
-        verify(orderRepository).updateStatus(eq(id), eq("PAID"), any(Instant.class));
+        verify(orderRepository).updateStatus(eq(id), eq("PENDING"), eq("PAID"), any(Instant.class));
     }
 }

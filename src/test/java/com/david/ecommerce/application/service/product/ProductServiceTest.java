@@ -1,6 +1,10 @@
 package com.david.ecommerce.application.service.product;
 
 import com.david.ecommerce.domain.exceptions.NotFoundException;
+import com.david.ecommerce.application.service.order.OrderTotalItems;
+import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.model.cart.CartItem;
+import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.out.product.ProductRepository;
 import org.junit.jupiter.api.Test;
@@ -372,7 +376,7 @@ class ProductServiceTest {
     }
 
     @Test
-    void searchProducts_sortCreatedAt_mapeaAColumnaSnakeCase() {
+    void searchProducts_sortCreatedAt_seMantiene() {
         Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<Product> productPage = new PageImpl<>(List.of(), pageable, 0);
 
@@ -385,7 +389,7 @@ class ProductServiceTest {
         verify(repository).search(eq("x"), isNull(), captor.capture());
 
         Sort.Order order = captor.getValue().getSort().iterator().next();
-        assertEquals("created_at", order.getProperty());
+        assertEquals("createdAt", order.getProperty());
         assertEquals(Sort.Direction.DESC, order.getDirection());
     }
 
@@ -407,5 +411,66 @@ class ProductServiceTest {
         Sort.Order order = sort.iterator().next();
         assertEquals("name", order.getProperty());
         assertEquals(Sort.Direction.ASC, order.getDirection());
+    }
+
+    @Test
+    void restoreStock_increasesStockOfEachItem() {
+        UUID productA = UUID.randomUUID();
+        UUID productB = UUID.randomUUID();
+        List<OrderItem> items = List.of(
+            new OrderItem(UUID.randomUUID(), UUID.randomUUID(), productA, "A", 1000L, 2, 2000L),
+            new OrderItem(UUID.randomUUID(), UUID.randomUUID(), productB, "B", 500L, 3, 1500L)
+        );
+
+        service.restoreStock(items);
+
+        verify(repository).increaseStock(productA, 2);
+        verify(repository).increaseStock(productB, 3);
+    }
+
+    @Test
+    void checkoutCart_decreasesStockAndBuildsItems() {
+        Product product = createProduct();
+        UUID orderId = UUID.randomUUID();
+        CartItem item = new CartItem(null, product.getId(), 3, 1000L, "EUR");
+
+        when(repository.getProductById(product.getId())).thenReturn(Optional.of(product));
+        when(repository.decreaseStock(product.getId(), 3)).thenReturn(1);
+
+        OrderTotalItems result = service.checkoutCart(List.of(item), orderId);
+
+        assertEquals(3000L, result.getTotalAmount());
+        assertEquals(1, result.getItems().size());
+        assertEquals(3000L, result.getItems().get(0).getLineTotal());
+        verify(repository).decreaseStock(product.getId(), 3);
+    }
+
+    @Test
+    void checkoutCart_stockTakenConcurrently_error() {
+        Product product = createProduct();
+        CartItem item = new CartItem(null, product.getId(), 3, 1000L, "EUR");
+
+        when(repository.getProductById(product.getId())).thenReturn(Optional.of(product));
+        when(repository.decreaseStock(product.getId(), 3)).thenReturn(0);
+
+        BusinessRuleViolationException exception = assertThrows(
+            BusinessRuleViolationException.class,
+            () -> service.checkoutCart(List.of(item), UUID.randomUUID())
+        );
+
+        assertEquals("The stock of this product demanded is not currently available", exception.getMessage());
+    }
+
+    @Test
+    void checkoutCart_notEnoughStock_doesNotDecrease() {
+        Product product = createProduct();
+        CartItem item = new CartItem(null, product.getId(), 11, 1000L, "EUR");
+
+        when(repository.getProductById(product.getId())).thenReturn(Optional.of(product));
+
+        assertThrows(BusinessRuleViolationException.class,
+            () -> service.checkoutCart(List.of(item), UUID.randomUUID()));
+
+        verify(repository, never()).decreaseStock(any(), any());
     }
 }

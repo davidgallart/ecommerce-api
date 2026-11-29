@@ -17,21 +17,16 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class ProductService implements ProductUseCase {
+    private static final String OUT_OF_STOCK = "The stock of this product demanded is not currently available";
     private final ProductRepository repository;
 
-    private static final Map<String, String> SORT_FIELD_MAP = Map.of(
-        "name", "name",
-        "price", "price",
-        "stock", "stock",
-        "createdAt", "created_at",
-        "updatedAt", "updated_at"
-    );
+    private static final Set<String> SORT_FIELDS = Set.of("name", "price", "stock", "createdAt", "updatedAt");
 
     @Override
     public List<Product> getAllProducts() {
@@ -100,12 +95,19 @@ public class ProductService implements ProductUseCase {
             totalAmount = Math.addExact(totalAmount, lineTotal);
 
             items.add(new OrderItem(UUID.randomUUID(), orderId, item.getProductId(), product.getName(), product.getPrice(), item.getQuantity(), lineTotal));
-            product.setStock(product.getStock() - item.getQuantity());
-
-            repository.updateForStock(item.getProductId(), product);
+            if (repository.decreaseStock(item.getProductId(), item.getQuantity()) == 0) {
+                throw new BusinessRuleViolationException(OUT_OF_STOCK);
+            }
         }
 
         return new OrderTotalItems(totalAmount, items);
+    }
+
+    @Override
+    public void restoreStock(List<OrderItem> items) {
+        for (OrderItem item : items) {
+            repository.increaseStock(item.getProductId(), item.getQuantity());
+        }
     }
 
     private Product findProductOrThrow(UUID id) {
@@ -117,7 +119,7 @@ public class ProductService implements ProductUseCase {
         if (!product.getActive()) {
             throw new BusinessRuleViolationException("Item currently not available");
         } else if (item.getQuantity() > product.getStock()) {
-            throw new BusinessRuleViolationException("The stock of this product demanded is not currently available");
+            throw new BusinessRuleViolationException(OUT_OF_STOCK);
         }
     }
 
@@ -128,8 +130,8 @@ public class ProductService implements ProductUseCase {
                 Sort.by(Sort.Direction.ASC, "name"));
         }
         Sort.Order order = sort.iterator().next();
-        String column = SORT_FIELD_MAP.getOrDefault(order.getProperty(), "name");
+        String property = SORT_FIELDS.contains(order.getProperty()) ? order.getProperty() : "name";
         return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-            Sort.by(order.getDirection(), column));
+            Sort.by(order.getDirection(), property));
     }
 }

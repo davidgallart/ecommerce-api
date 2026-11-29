@@ -28,9 +28,16 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
          active = :active
          WHERE id = :id
         """;
-    String UPDATE_PRODUCT_FOR_STOCK = """
+    String DECREASE_STOCK = """
         UPDATE products
-        SET stock = :stock
+        SET stock = stock - :quantity
+         WHERE id = :id
+           AND stock >= :quantity
+        """;
+
+    String INCREASE_STOCK = """
+        UPDATE products
+        SET stock = stock + :quantity
          WHERE id = :id
         """;
 
@@ -71,9 +78,13 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
 
     @Modifying
     @Transactional
-    @Query(value = UPDATE_PRODUCT_FOR_STOCK, nativeQuery = true)
-    int updateForStock(@Param("id") UUID id,
-                       @Param("stock") Integer stock);
+    @Query(value = DECREASE_STOCK, nativeQuery = true)
+    int decreaseStock(@Param("id") UUID id, @Param("quantity") Integer quantity);
+
+    @Modifying
+    @Transactional
+    @Query(value = INCREASE_STOCK, nativeQuery = true)
+    int increaseStock(@Param("id") UUID id, @Param("quantity") Integer quantity);
 
     @Modifying
     @Transactional

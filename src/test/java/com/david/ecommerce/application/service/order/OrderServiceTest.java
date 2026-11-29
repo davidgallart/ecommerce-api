@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.order;
 
+import com.david.ecommerce.domain.exceptions.ConflictException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.model.cart.Cart;
@@ -288,11 +289,44 @@ class OrderServiceTest {
             2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
+        when(repository.updateStatus(orderId, OrderStatus.PENDING, OrderStatus.PAID)).thenReturn(1);
 
         service.updateOrderStatus(orderId, OrderStatus.PAID);
 
         verify(repository).findOrderById(orderId);
-        verify(repository).updateStatus(orderId, OrderStatus.PAID);
+        verify(repository).updateStatus(orderId, OrderStatus.PENDING, OrderStatus.PAID);
+        verify(productService, never()).restoreStock(any());
+    }
+
+    @Test
+    void updateOrderStatus_cancel_restoresStock() {
+        UUID orderId = UUID.randomUUID();
+        List<OrderItem> items = List.of(
+            new OrderItem(UUID.randomUUID(), orderId, UUID.randomUUID(), "A", 1000L, 2, 2000L));
+        Order order = new Order(orderId, userId, OrderStatus.PENDING,
+            2000L, "EUR", "{}", items, Instant.now(), Instant.now());
+
+        when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
+        when(repository.updateStatus(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED)).thenReturn(1);
+
+        service.updateOrderStatus(orderId, OrderStatus.CANCELLED);
+
+        verify(productService).restoreStock(items);
+    }
+
+    @Test
+    void updateOrderStatus_changedConcurrently_conflictAndNoStockRestored() {
+        UUID orderId = UUID.randomUUID();
+        Order order = new Order(orderId, userId, OrderStatus.PENDING,
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+
+        when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
+        when(repository.updateStatus(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED)).thenReturn(0);
+
+        assertThrows(ConflictException.class,
+            () -> service.updateOrderStatus(orderId, OrderStatus.CANCELLED));
+
+        verify(productService, never()).restoreStock(any());
     }
 
     @Test
@@ -312,7 +346,7 @@ class OrderServiceTest {
             "Invalid status transition from PENDING to DELIVERED",
             exception.getMessage()
         );
-        verify(repository, never()).updateStatus(any(), any());
+        verify(repository, never()).updateStatus(any(), any(), any());
     }
 
     @Test
@@ -326,6 +360,6 @@ class OrderServiceTest {
             () -> service.updateOrderStatus(orderId, OrderStatus.PAID)
         );
 
-        verify(repository, never()).updateStatus(any(), any());
+        verify(repository, never()).updateStatus(any(), any(), any());
     }
 }

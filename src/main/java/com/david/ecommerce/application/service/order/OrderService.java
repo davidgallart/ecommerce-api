@@ -1,6 +1,7 @@
 package com.david.ecommerce.application.service.order;
 
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.ConflictException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.model.cart.Cart;
@@ -116,6 +117,7 @@ public class OrderService implements OrderUseCase {
     }
 
     @Override
+    @Transactional
     public void updateOrderStatus(UUID orderId, OrderStatus status) {
         Order order = findOrderById(orderId);
         Set<OrderStatus> allowed = ALLOWED_TRANSITIONS.get(order.getStatus());
@@ -123,7 +125,13 @@ public class OrderService implements OrderUseCase {
             throw new BusinessRuleViolationException(
                 "Invalid status transition from " + order.getStatus() + " to " + status);
         }
-        repository.updateStatus(orderId, status);
+        int updated = repository.updateStatus(orderId, order.getStatus(), status);
+        if (updated == 0) {
+            throw new ConflictException("Order status was changed by another request");
+        }
+        if (status == OrderStatus.CANCELLED) {
+            productService.restoreStock(order.getItems());
+        }
     }
 
     private Pageable buildSafePageable(Pageable pageable) {

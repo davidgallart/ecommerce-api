@@ -23,7 +23,9 @@ public interface ProductRepository {
 
     int update(UUID id, Product product);
 
-    int updateForStock(UUID id, Product product);
+    int decreaseStock(UUID id, Integer quantity);
+
+    int increaseStock(UUID id, Integer quantity);
 
     int changeStatus(UUID id, boolean status);
 }

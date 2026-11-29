@@ -314,4 +314,17 @@ class ProductRepositoryImplTest {
 
         verify(jpaRepository).searchProducts("%", categoryId, pageable);
     }
+
+    @Test
+    void search_sortCreatedAt_seTraduceAColumna() {
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Pageable expected = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "created_at"));
+
+        when(jpaRepository.searchProducts("%", null, expected))
+            .thenReturn(new PageImpl<>(List.of(), expected, 0));
+
+        repository.search(null, null, pageable);
+
+        verify(jpaRepository).searchProducts("%", null, expected);
+    }
 }
