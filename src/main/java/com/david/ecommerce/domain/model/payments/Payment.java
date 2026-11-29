@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -19,6 +18,7 @@ public class Payment {
     private UUID orderId;
     private PaymentMethod method;
     private PaymentStatus status;
-    private BigDecimal amount;
+    private Long amount;
+    private String currency;
     private Instant createdAt;
 }

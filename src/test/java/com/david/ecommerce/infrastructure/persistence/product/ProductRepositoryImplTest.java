@@ -15,7 +15,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -196,7 +195,7 @@ class ProductRepositoryImplTest {
             "Producto",
             "producto",
             "Descripcion",
-            BigDecimal.TEN,
+            1000L,
             "EUR",
             10,
             "SKU001",

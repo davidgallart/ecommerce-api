@@ -1,6 +1,7 @@
 package com.david.ecommerce.infrastructure.persistence.mappers.cart;
 
 import com.david.ecommerce.domain.model.cart.CartItem;
+import com.david.ecommerce.domain.model.money.Money;
 import com.david.ecommerce.infrastructure.controller.cart.request.CartItemIDsRequest;
 import com.david.ecommerce.infrastructure.controller.cart.request.CartItemRequest;
 import com.david.ecommerce.infrastructure.controller.cart.response.CartItemResponse;
@@ -8,10 +9,9 @@ import com.david.ecommerce.infrastructure.persistence.jpa.entity.cart.CartItemEn
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.math.BigDecimal;
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", imports = Money.class)
 public interface CartItemMapper {
     List<CartItem> toDomain(List<CartItemEntity> entities);
 
@@ -21,20 +21,9 @@ public interface CartItemMapper {
 
     CartItem toDomain(CartItemIDsRequest request);
 
-
-    @Mapping(target = "itemTotal", expression = "java(calculateLineTotal(item))")
+    @Mapping(target = "unitPrice", expression = "java(Money.toMajorUnits(item.getUnitPrice(), item.getCurrency()))")
+    @Mapping(target = "itemTotal", expression = "java(Money.toMajorUnits(item.lineTotal(), item.getCurrency()))")
     CartItemResponse toResponse(CartItem item);
 
     List<CartItemResponse> toResponse(List<CartItem> items);
-
-    default BigDecimal calculateLineTotal(CartItem item) {
-        if (item == null || item.getUnitPrice() == null || item.getQuantity() == null) {
-            return BigDecimal.ZERO;
-        }
-
-        return item.getUnitPrice()
-            .multiply(BigDecimal.valueOf(item.getQuantity()));
-    }
-
-
 }

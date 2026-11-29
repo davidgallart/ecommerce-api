@@ -10,7 +10,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -33,11 +32,11 @@ public class OrderItemEntity {
     private String productNameSnapshot;
 
     @Column(name = "unit_price", nullable = false)
-    private BigDecimal unitPrice;
+    private Long unitPrice;
 
     @Column(nullable = false)
     private Integer quantity;
 
     @Column(name = "line_total", nullable = false)
-    private BigDecimal lineTotal;
+    private Long lineTotal;
 }

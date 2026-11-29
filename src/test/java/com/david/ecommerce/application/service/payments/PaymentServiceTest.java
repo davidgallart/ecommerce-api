@@ -21,7 +21,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -54,7 +53,7 @@ class PaymentServiceTest {
 
     private final UUID userId = UUID.randomUUID();
     private final UUID orderId = UUID.randomUUID();
-    private final BigDecimal total = new BigDecimal("49.90");
+    private final Long total = 4990L;
     private final String card = "4111111111111111";
 
     private Order buildOrder(OrderStatus status) {
@@ -191,7 +190,7 @@ class PaymentServiceTest {
     @Test
     void refundOrder_success_marksPaymentRefunded() {
         Payment paid = new Payment(UUID.randomUUID(), orderId, PaymentMethod.CARD,
-            PaymentStatus.SUCCESS, total, Instant.now());
+            PaymentStatus.SUCCESS, total, "EUR", Instant.now());
         when(repository.findSuccessfulPaymentByOrderId(orderId)).thenReturn(Optional.of(paid));
         when(paymentGateway.refund(total, "EUR")).thenReturn(new PaymentResult(PaymentStatus.REFUNDED, "ok"));
 

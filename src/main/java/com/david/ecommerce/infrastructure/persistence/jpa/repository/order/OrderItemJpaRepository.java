@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 public interface OrderItemJpaRepository extends JpaRepository<OrderItemEntity, UUID> {
@@ -37,6 +36,6 @@ public interface OrderItemJpaRepository extends JpaRepository<OrderItemEntity, U
     @Transactional
     void createOrderItems(@Param("id") UUID id, @Param("orderId") UUID orderId,
                          @Param("productId") UUID productId, @Param("productNameSnapshot") String productNameSnapshot,
-                         @Param("unitPrice") BigDecimal unitPrice, @Param("quantity") Integer quantity,
-                         @Param("lineTotal") BigDecimal lineTotal);
+                         @Param("unitPrice") Long unitPrice, @Param("quantity") Integer quantity,
+                         @Param("lineTotal") Long lineTotal);
 }

@@ -5,13 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Getter
 @AllArgsConstructor
 @Setter
 public class OrderTotalItems {
-    BigDecimal totalAmount;
+    long totalAmount;
     List<OrderItem> items;
 }

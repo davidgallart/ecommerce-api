@@ -17,7 +17,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -52,12 +51,12 @@ class OrderRepositoryImplTest {
         Instant now = Instant.now();
 
         Order order = new Order(id, userId, OrderStatus.PENDING,
-            BigDecimal.valueOf(20), "EUR", "{}", List.of(), now, now);
+            2000L, "EUR", "{}", List.of(), now, now);
 
         repository.createOrder(order);
 
         verify(orderRepository).createOrder(
-            eq(id), eq(userId), eq("PENDING"), eq(BigDecimal.valueOf(20)),
+            eq(id), eq(userId), eq("PENDING"), eq(2000L),
             eq("EUR"), eq("{}"), eq(now), eq(now)
         );
     }
@@ -66,13 +65,13 @@ class OrderRepositoryImplTest {
     void createOrderItems_ok() {
         UUID orderId = UUID.randomUUID();
         OrderItem item = new OrderItem(UUID.randomUUID(), orderId, UUID.randomUUID(),
-            "Producto", BigDecimal.TEN, 2, BigDecimal.valueOf(20));
+            "Producto", 1000L, 2, 2000L);
 
         repository.createOrderItems(item, orderId);
 
         verify(itemRepository).createOrderItems(
             any(UUID.class), eq(orderId), eq(item.getProductId()),
-            eq("Producto"), eq(BigDecimal.TEN), eq(2), eq(BigDecimal.valueOf(20))
+            eq("Producto"), eq(1000L), eq(2), eq(2000L)
         );
     }
 

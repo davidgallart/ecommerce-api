@@ -16,4 +16,5 @@ public class CartResponse {
     private UUID userId;
     private List<CartItemResponse> items;
     private BigDecimal total;
+    private String currency;
 }

@@ -6,16 +6,14 @@ import com.david.ecommerce.domain.model.payments.PaymentStatus;
 import com.david.ecommerce.domain.ports.out.payments.PaymentGateway;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-
 @Component
 public class PaymentGatewayImpl implements PaymentGateway {
 
     static final String DECLINED_CARD_SUFFIX = "0000";
 
     @Override
-    public PaymentResult charge(BigDecimal amount, String currency, PaymentMethod method, String cardNumber) {
-        if (amount == null || amount.signum() <= 0) {
+    public PaymentResult charge(Long amount, String currency, PaymentMethod method, String cardNumber) {
+        if (amount == null || amount <= 0) {
             return new PaymentResult(PaymentStatus.FAILED, "Invalid amount");
         }
         if (method == PaymentMethod.CARD && cardNumber != null
@@ -26,8 +24,8 @@ public class PaymentGatewayImpl implements PaymentGateway {
     }
 
     @Override
-    public PaymentResult refund(BigDecimal amount, String currency) {
-        if (amount == null || amount.signum() <= 0) {
+    public PaymentResult refund(Long amount, String currency) {
+        if (amount == null || amount <= 0) {
             return new PaymentResult(PaymentStatus.FAILED, "Invalid amount");
         }
         return new PaymentResult(PaymentStatus.REFUNDED, "Refund approved");
