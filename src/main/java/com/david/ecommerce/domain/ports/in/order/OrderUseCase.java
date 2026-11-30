@@ -17,7 +17,11 @@ public interface OrderUseCase {
 
     Order findOrderForUser(UUID orderId, UUID userId);
 
+    Order lockOrderForUser(UUID orderId, UUID userId);
+
     Order findOrderById(UUID orderId);
 
     void updateOrderStatus(UUID orderId, OrderStatus status);
+
+    void cancelPaidOrder(UUID orderId);
 }

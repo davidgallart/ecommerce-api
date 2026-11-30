@@ -57,7 +57,7 @@ public class PaymentService implements PaymentUseCase {
             }
         }
 
-        Order order = orderService.findOrderForUser(orderId, userId);
+        Order order = orderService.lockOrderForUser(orderId, userId);
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new BusinessRuleViolationException("Order cannot be paid in status " + order.getStatus());
         }
@@ -95,6 +95,8 @@ public class PaymentService implements PaymentUseCase {
     @Override
     @Transactional
     public Payment refundOrder(UUID orderId) {
+        orderService.cancelPaidOrder(orderId);
+
         Payment payment = repository.findSuccessfulPaymentByOrderId(orderId)
             .orElseThrow(() -> new NotFoundException("No successful payment found for this order"));
 

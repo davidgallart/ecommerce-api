@@ -151,6 +151,19 @@ class OrderRepositoryImplTest {
     }
 
     @Test
+    void lockOrderById_usesLockingQuery() {
+        UUID id = UUID.randomUUID();
+        OrderEntity entity = new OrderEntity();
+        Order order = new Order();
+
+        when(orderRepository.findByIdForUpdate(id)).thenReturn(Optional.of(entity));
+        when(orderMapper.toSummaryDomain(entity)).thenReturn(order);
+
+        assertEquals(Optional.of(order), repository.lockOrderById(id));
+        verify(orderRepository).findByIdForUpdate(id);
+    }
+
+    @Test
     void updateStatus_ok() {
         UUID id = UUID.randomUUID();
 

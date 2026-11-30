@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.order;
 
+import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.ConflictException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
@@ -265,6 +266,37 @@ class OrderServiceTest {
     }
 
     @Test
+    void lockOrderForUser_ok() {
+        UUID orderId = UUID.randomUUID();
+        Order order = new Order(orderId, userId, OrderStatus.PENDING,
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+
+        when(repository.lockOrderById(orderId)).thenReturn(Optional.of(order));
+
+        assertEquals(order, service.lockOrderForUser(orderId, userId));
+        verify(repository, never()).findOrderById(any());
+    }
+
+    @Test
+    void lockOrderForUser_notOwner_notFound() {
+        UUID orderId = UUID.randomUUID();
+        Order order = new Order(orderId, userId, OrderStatus.PENDING,
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+
+        when(repository.lockOrderById(orderId)).thenReturn(Optional.of(order));
+
+        assertThrows(NotFoundException.class, () -> service.lockOrderForUser(orderId, UUID.randomUUID()));
+    }
+
+    @Test
+    void lockOrderForUser_missing_notFound() {
+        UUID orderId = UUID.randomUUID();
+        when(repository.lockOrderById(orderId)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.lockOrderForUser(orderId, userId));
+    }
+
+    @Test
     void findOrderForUser_notOwner_error() {
         UUID orderId = UUID.randomUUID();
         UUID otherUser = UUID.randomUUID();
@@ -361,5 +393,62 @@ class OrderServiceTest {
         );
 
         verify(repository, never()).updateStatus(any(), any(), any());
+    }
+
+    @Test
+    void updateOrderStatus_paidToCancelled_rejectedWithoutRefund() {
+        UUID orderId = UUID.randomUUID();
+        Order order = new Order(orderId, userId, OrderStatus.PAID,
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+
+        when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
+
+        assertThrows(BusinessRuleViolationException.class,
+            () -> service.updateOrderStatus(orderId, OrderStatus.CANCELLED));
+        verify(repository, never()).updateStatus(any(), any(), any());
+    }
+
+    @Test
+    void cancelPaidOrder_ok_cancelsAndRestoresStock() {
+        UUID orderId = UUID.randomUUID();
+        List<OrderItem> items = List.of(
+            new OrderItem(UUID.randomUUID(), orderId, UUID.randomUUID(), "A", 1000L, 2, 2000L));
+        Order order = new Order(orderId, userId, OrderStatus.PAID,
+            2000L, "EUR", "{}", items, Instant.now(), Instant.now());
+
+        when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
+        when(repository.updateStatus(orderId, OrderStatus.PAID, OrderStatus.CANCELLED)).thenReturn(1);
+
+        service.cancelPaidOrder(orderId);
+
+        verify(productService).restoreStock(items);
+    }
+
+    @Test
+    void cancelPaidOrder_notPaid_error() {
+        UUID orderId = UUID.randomUUID();
+        Order order = new Order(orderId, userId, OrderStatus.SHIPPED,
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+
+        when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
+
+        BusinessRuleViolationException exception = assertThrows(BusinessRuleViolationException.class,
+            () -> service.cancelPaidOrder(orderId));
+        assertEquals("Only paid orders can be refunded, current status is SHIPPED", exception.getMessage());
+        verify(repository, never()).updateStatus(any(), any(), any());
+        verify(productService, never()).restoreStock(any());
+    }
+
+    @Test
+    void cancelPaidOrder_changedConcurrently_conflict() {
+        UUID orderId = UUID.randomUUID();
+        Order order = new Order(orderId, userId, OrderStatus.PAID,
+            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+
+        when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
+        when(repository.updateStatus(orderId, OrderStatus.PAID, OrderStatus.CANCELLED)).thenReturn(0);
+
+        assertThrows(ConflictException.class, () -> service.cancelPaidOrder(orderId));
+        verify(productService, never()).restoreStock(any());
     }
 }

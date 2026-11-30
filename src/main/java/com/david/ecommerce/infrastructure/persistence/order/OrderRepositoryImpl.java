@@ -59,6 +59,12 @@ public class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
+    public Optional<Order> lockOrderById(UUID id) {
+        return orderRepository.findByIdForUpdate(id)
+            .map(orderMapper::toSummaryDomain);
+    }
+
+    @Override
     public int updateStatus(UUID id, OrderStatus currentStatus, OrderStatus newStatus) {
         return orderRepository.updateStatus(id, currentStatus.name(), newStatus.name(), Instant.now());
     }

@@ -1,5 +1,7 @@
 package com.david.ecommerce.application.service.payments;
 
+import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.order.Order;
 import com.david.ecommerce.domain.model.order.OrderStatus;
 import com.david.ecommerce.domain.model.payments.Payment;
@@ -12,6 +14,7 @@ import com.david.ecommerce.domain.ports.out.payments.PaymentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -31,6 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -62,7 +67,7 @@ class PaymentServiceTest {
 
     @Test
     void payOrder_success_createsPaymentAndMarksOrderPaid() {
-        when(orderService.findOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PENDING));
+        when(orderService.lockOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PENDING));
         when(repository.findSuccessfulPaymentByOrderId(orderId)).thenReturn(Optional.empty());
         when(paymentGateway.charge(total, "EUR", PaymentMethod.CARD, card))
             .thenReturn(new PaymentResult(PaymentStatus.SUCCESS, "ok"));
@@ -80,7 +85,7 @@ class PaymentServiceTest {
 
     @Test
     void payOrder_declined_savesFailedPaymentAndKeepsOrderPending() {
-        when(orderService.findOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PENDING));
+        when(orderService.lockOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PENDING));
         when(repository.findSuccessfulPaymentByOrderId(orderId)).thenReturn(Optional.empty());
         when(paymentGateway.charge(any(), anyString(), any(), any()))
             .thenReturn(new PaymentResult(PaymentStatus.FAILED, "Card declined"));
@@ -94,7 +99,7 @@ class PaymentServiceTest {
 
     @Test
     void payOrder_orderNotPending_throws() {
-        when(orderService.findOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PAID));
+        when(orderService.lockOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PAID));
 
         assertThrows(RuntimeException.class,
             () -> service.payOrder(orderId, userId, PaymentMethod.PAYPAL, null));
@@ -104,7 +109,7 @@ class PaymentServiceTest {
 
     @Test
     void payOrder_alreadyPaid_throws() {
-        when(orderService.findOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PENDING));
+        when(orderService.lockOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PENDING));
         when(repository.findSuccessfulPaymentByOrderId(orderId)).thenReturn(Optional.of(new Payment()));
 
         assertThrows(RuntimeException.class,
@@ -131,7 +136,7 @@ class PaymentServiceTest {
 
     @Test
     void payOrder_cardWithSpacesAndHyphens_isAccepted() {
-        when(orderService.findOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PENDING));
+        when(orderService.lockOrderForUser(orderId, userId)).thenReturn(buildOrder(OrderStatus.PENDING));
         when(repository.findSuccessfulPaymentByOrderId(orderId)).thenReturn(Optional.empty());
         when(paymentGateway.charge(any(), anyString(), any(), any()))
             .thenReturn(new PaymentResult(PaymentStatus.SUCCESS, "ok"));
@@ -143,7 +148,7 @@ class PaymentServiceTest {
 
     @Test
     void payOrder_orderOfAnotherUser_throws() {
-        when(orderService.findOrderForUser(orderId, userId)).thenThrow(new RuntimeException("Order not found"));
+        when(orderService.lockOrderForUser(orderId, userId)).thenThrow(new RuntimeException("Order not found"));
 
         assertThrows(RuntimeException.class,
             () -> service.payOrder(orderId, userId, PaymentMethod.PAYPAL, null));
@@ -197,14 +202,38 @@ class PaymentServiceTest {
         Payment refunded = service.refundOrder(orderId);
 
         assertEquals(PaymentStatus.REFUNDED, refunded.getStatus());
-        verify(repository).updateStatus(paid.getId(), PaymentStatus.REFUNDED);
+        InOrder inOrder = inOrder(orderService, paymentGateway, repository);
+        inOrder.verify(orderService).cancelPaidOrder(orderId);
+        inOrder.verify(paymentGateway).refund(total, "EUR");
+        inOrder.verify(repository).updateStatus(paid.getId(), PaymentStatus.REFUNDED);
     }
 
     @Test
     void refundOrder_withoutSuccessfulPayment_throws() {
         when(repository.findSuccessfulPaymentByOrderId(orderId)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> service.refundOrder(orderId));
+        assertThrows(NotFoundException.class, () -> service.refundOrder(orderId));
         verifyNoInteractions(paymentGateway);
+    }
+
+    @Test
+    void refundOrder_orderNotPaid_doesNotRefund() {
+        doThrow(new BusinessRuleViolationException("Only paid orders can be refunded, current status is PENDING"))
+            .when(orderService).cancelPaidOrder(orderId);
+
+        assertThrows(BusinessRuleViolationException.class, () -> service.refundOrder(orderId));
+        verifyNoInteractions(paymentGateway);
+        verify(repository, never()).updateStatus(any(), any());
+    }
+
+    @Test
+    void refundOrder_gatewayFails_throwsAndPaymentNotUpdated() {
+        Payment paid = new Payment(UUID.randomUUID(), orderId, PaymentMethod.CARD,
+            PaymentStatus.SUCCESS, total, "EUR", Instant.now());
+        when(repository.findSuccessfulPaymentByOrderId(orderId)).thenReturn(Optional.of(paid));
+        when(paymentGateway.refund(total, "EUR")).thenReturn(new PaymentResult(PaymentStatus.FAILED, "Invalid amount"));
+
+        assertThrows(BusinessRuleViolationException.class, () -> service.refundOrder(orderId));
+        verify(repository, never()).updateStatus(any(), any());
     }
 }
