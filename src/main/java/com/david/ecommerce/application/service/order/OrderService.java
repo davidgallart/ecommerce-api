@@ -111,6 +111,16 @@ public class OrderService implements OrderUseCase {
     }
 
     @Override
+    public Order lockOrderForUser(UUID orderId, UUID userId) {
+        Order order = repository.lockOrderById(orderId)
+            .orElseThrow(() -> new NotFoundException("Order not found"));
+        if (!order.getUserId().equals(userId)) {
+            throw new NotFoundException("Order not found");
+        }
+        return order;
+    }
+
+    @Override
     public Order findOrderById(UUID orderId) {
         return repository.findOrderById(orderId)
             .orElseThrow(() -> new NotFoundException("Order not found"));
@@ -125,7 +135,21 @@ public class OrderService implements OrderUseCase {
             throw new BusinessRuleViolationException(
                 "Invalid status transition from " + order.getStatus() + " to " + status);
         }
-        int updated = repository.updateStatus(orderId, order.getStatus(), status);
+        changeStatus(order, status);
+    }
+
+    @Override
+    @Transactional
+    public void cancelPaidOrder(UUID orderId) {
+        Order order = findOrderById(orderId);
+        if (order.getStatus() != OrderStatus.PAID) {
+            throw new BusinessRuleViolationException("Only paid orders can be refunded, current status is " + order.getStatus());
+        }
+        changeStatus(order, OrderStatus.CANCELLED);
+    }
+
+    private void changeStatus(Order order, OrderStatus status) {
+        int updated = repository.updateStatus(order.getId(), order.getStatus(), status);
         if (updated == 0) {
             throw new ConflictException("Order status was changed by another request");
         }

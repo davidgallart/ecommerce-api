@@ -21,5 +21,7 @@ public interface OrderRepository {
 
     Optional<Order> findOrderById(UUID id);
 
+    Optional<Order> lockOrderById(UUID id);
+
     int updateStatus(UUID id, OrderStatus currentStatus, OrderStatus newStatus);
 }

@@ -39,6 +39,12 @@ public class PaymentController {
         return ResponseEntity.ok(mapper.toResponse(payment));
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @PostMapping("/orders/{orderId}/refund")
+    public ResponseEntity<PaymentResponse> refundOrder(@PathVariable UUID orderId) {
+        return ResponseEntity.ok(mapper.toResponse(service.refundOrder(orderId)));
+    }
+
     @GetMapping("/payments")
     public ResponseEntity<PageResponse<PaymentResponse>> findMyPayments(
         @AuthenticationPrincipal AuthenticatedUser user,
