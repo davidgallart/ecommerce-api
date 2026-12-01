@@ -1,6 +1,8 @@
 package com.david.ecommerce.application.service.cart;
 
 import com.david.ecommerce.application.service.product.ProductService;
+import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.ports.out.cart.CartRepository;
@@ -166,16 +168,100 @@ class CartServiceTest {
         );
 
         when(repository.getCartByUserId(userId)).thenReturn(Optional.of(cart));
+        when(repository.getCartItem(cartId, productId)).thenReturn(Optional.of(item));
+        when(repository.updateCartItem(cartId, productId, 3)).thenReturn(1);
 
         service.updateCartItem(userId, item);
 
-        verify(repository, times(1)).getCartByUserId(userId);
+        verify(productService).checkItem(item);
         verify(repository, times(1)).updateCartItem(
             cartId,
             productId,
             3
         );
         verify(repository, times(1)).touchCart(cartId);
+    }
+
+    @Test
+    void updateCartItem_itemNotInCart_notFound() {
+        UUID userId = UUID.randomUUID();
+        UUID cartId = UUID.randomUUID();
+        CartItem item = new CartItem(null, UUID.randomUUID(), 3, null, null);
+
+        when(repository.getCartByUserId(userId)).thenReturn(Optional.of(new Cart(cartId, userId, Instant.now(), Instant.now())));
+        when(repository.getCartItem(cartId, item.getProductId())).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> service.updateCartItem(userId, item));
+
+        assertEquals("Cart item not found", exception.getMessage());
+        verify(repository, never()).updateCartItem(any(), any(), any());
+        verify(repository, never()).touchCart(any());
+    }
+
+    @Test
+    void updateCartItem_notEnoughStock_doesNotUpdate() {
+        UUID userId = UUID.randomUUID();
+        UUID cartId = UUID.randomUUID();
+        CartItem item = new CartItem(null, UUID.randomUUID(), 50, null, null);
+
+        when(repository.getCartByUserId(userId)).thenReturn(Optional.of(new Cart(cartId, userId, Instant.now(), Instant.now())));
+        when(repository.getCartItem(cartId, item.getProductId())).thenReturn(Optional.of(item));
+        doThrow(new BusinessRuleViolationException("The stock of this product demanded is not currently available"))
+            .when(productService).checkItem(item);
+
+        assertThrows(BusinessRuleViolationException.class, () -> service.updateCartItem(userId, item));
+
+        verify(repository, never()).updateCartItem(any(), any(), any());
+        verify(repository, never()).touchCart(any());
+    }
+
+    @Test
+    void updateCartItem_stockTakenConcurrently_error() {
+        UUID userId = UUID.randomUUID();
+        UUID cartId = UUID.randomUUID();
+        CartItem item = new CartItem(null, UUID.randomUUID(), 5, null, null);
+
+        when(repository.getCartByUserId(userId)).thenReturn(Optional.of(new Cart(cartId, userId, Instant.now(), Instant.now())));
+        when(repository.getCartItem(cartId, item.getProductId())).thenReturn(Optional.of(item));
+        when(repository.updateCartItem(cartId, item.getProductId(), 5)).thenReturn(0);
+
+        BusinessRuleViolationException exception = assertThrows(BusinessRuleViolationException.class,
+            () -> service.updateCartItem(userId, item));
+
+        assertEquals("The stock of this product demanded is not currently available", exception.getMessage());
+        verify(repository, never()).touchCart(any());
+    }
+
+    @Test
+    void createCartItem_returnsLineReadFromDatabase() {
+        UUID userId = UUID.randomUUID();
+        UUID cartId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        CartItem request = new CartItem(null, productId, 3, null, null);
+        CartItem stored = new CartItem(cartId, productId, 5, 1000L, "EUR");
+
+        when(repository.getCartByUserId(userId)).thenReturn(Optional.of(new Cart(cartId, userId, Instant.now(), Instant.now())));
+        when(repository.createCartItem(request)).thenReturn(1);
+        when(repository.getCartItem(cartId, productId)).thenReturn(Optional.of(stored));
+
+        CartItem result = service.createCartItem(userId, request);
+
+        assertEquals(stored, result);
+        assertEquals(5, result.getQuantity());
+        assertEquals(1000L, result.getUnitPrice());
+    }
+
+    @Test
+    void createCartItem_notEnoughStockInDatabase_error() {
+        UUID userId = UUID.randomUUID();
+        UUID cartId = UUID.randomUUID();
+        CartItem request = new CartItem(null, UUID.randomUUID(), 3, null, null);
+
+        when(repository.getCartByUserId(userId)).thenReturn(Optional.of(new Cart(cartId, userId, Instant.now(), Instant.now())));
+        when(repository.createCartItem(request)).thenReturn(0);
+
+        assertThrows(BusinessRuleViolationException.class, () -> service.createCartItem(userId, request));
+        verify(repository, never()).getCartItem(any(), any());
     }
 
     @Test

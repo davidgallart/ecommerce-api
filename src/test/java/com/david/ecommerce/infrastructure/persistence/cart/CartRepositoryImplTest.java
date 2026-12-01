@@ -206,11 +206,13 @@ class CartRepositoryImplTest {
         UUID cartId = UUID.randomUUID();
         UUID productId = UUID.randomUUID();
 
-        repository.updateCartItem(
+        when(itemJpaRepository.updateItem(cartId, productId, 3)).thenReturn(1);
+
+        assertEquals(1, repository.updateCartItem(
             cartId,
             productId,
             3
-        );
+        ));
 
         verify(itemJpaRepository).updateItem(
             cartId,

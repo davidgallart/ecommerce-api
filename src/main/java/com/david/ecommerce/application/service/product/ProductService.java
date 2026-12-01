@@ -2,6 +2,7 @@ package com.david.ecommerce.application.service.product;
 
 import com.david.ecommerce.application.service.order.OrderTotalItems;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.order.OrderItem;
@@ -17,7 +18,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -26,7 +26,7 @@ public class ProductService implements ProductUseCase {
     private static final String OUT_OF_STOCK = "The stock of this product demanded is not currently available";
     private final ProductRepository repository;
 
-    private static final Set<String> SORT_FIELDS = Set.of("name", "price", "stock", "createdAt", "updatedAt");
+    private static final List<String> SORT_FIELDS = List.of("name", "price", "stock", "createdAt", "updatedAt");
 
     @Override
     public List<Product> getAllProducts() {
@@ -35,6 +35,12 @@ public class ProductService implements ProductUseCase {
 
     @Override
     public List<Product> getProductsOrderBy(String order, String dir) {
+        if (!SORT_FIELDS.contains(order)) {
+            throw new InvalidInputException("Invalid sort field '" + order + "'. Allowed: " + String.join(", ", SORT_FIELDS));
+        }
+        if (!"asc".equalsIgnoreCase(dir) && !"desc".equalsIgnoreCase(dir)) {
+            throw new InvalidInputException("Invalid sort direction '" + dir + "'. Allowed: asc, desc");
+        }
         return repository.getProductsOrderBy(order, dir);
     }
 
