@@ -1,6 +1,7 @@
 package com.david.ecommerce.infrastructure.config;
 
 import com.david.ecommerce.infrastructure.persistence.security.JwtAuthenticationFilter;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -14,14 +15,18 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@EnableConfigurationProperties(RateLimitProperties.class)
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtFilter;
     private final SecurityErrorHandler securityErrorHandler;
+    private final RateLimitProperties rateLimitProperties;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtFilter, SecurityErrorHandler securityErrorHandler) {
+    public SecurityConfig(JwtAuthenticationFilter jwtFilter, SecurityErrorHandler securityErrorHandler,
+                          RateLimitProperties rateLimitProperties) {
         this.jwtFilter = jwtFilter;
         this.securityErrorHandler = securityErrorHandler;
+        this.rateLimitProperties = rateLimitProperties;
     }
 
     @Bean
@@ -45,7 +50,8 @@ public class SecurityConfig {
                 .authenticationEntryPoint(securityErrorHandler)
                 .accessDeniedHandler(securityErrorHandler)
             )
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new RateLimitFilter(rateLimitProperties, securityErrorHandler), JwtAuthenticationFilter.class);
 
         return http.build();
     }

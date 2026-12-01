@@ -3,6 +3,7 @@ package com.david.ecommerce.infrastructure.controller.order;
 import com.david.ecommerce.domain.model.order.Order;
 import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.ports.in.order.OrderUseCase;
+import com.david.ecommerce.infrastructure.controller.PageRequests;
 import com.david.ecommerce.infrastructure.controller.order.request.OrderRequest;
 import com.david.ecommerce.infrastructure.controller.order.request.OrderStatusRequest;
 import com.david.ecommerce.infrastructure.controller.order.response.OrderResponse;
@@ -12,9 +13,7 @@ import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -51,7 +50,7 @@ public class OrderController {
         @RequestParam(defaultValue = "createdAt") String sort,
         @RequestParam(defaultValue = "desc") String direction) {
 
-        Pageable pageable = buildPageable(page, size, sort, direction);
+        Pageable pageable = PageRequests.of(page, size, sort, direction);
         Page<OrderResponse> result = service.findOrdersByUserId(user.id(), pageable)
             .map(orderMapper::toResponse);
         return ResponseEntity.ok(PageResponse.from(result));
@@ -76,7 +75,7 @@ public class OrderController {
         @RequestParam(defaultValue = "createdAt") String sort,
         @RequestParam(defaultValue = "desc") String direction) {
 
-        Pageable pageable = buildPageable(page, size, sort, direction);
+        Pageable pageable = PageRequests.of(page, size, sort, direction);
         Page<OrderResponse> result = service.findAllOrders(pageable)
             .map(orderMapper::toResponse);
         return ResponseEntity.ok(PageResponse.from(result));
@@ -90,12 +89,5 @@ public class OrderController {
 
         service.updateOrderStatus(orderId, request.status());
         return ResponseEntity.noContent().build();
-    }
-
-    private Pageable buildPageable(int page, int size, String sort, String direction) {
-        Sort.Direction dir = direction.equalsIgnoreCase("desc")
-            ? Sort.Direction.DESC
-            : Sort.Direction.ASC;
-        return PageRequest.of(page, size, Sort.by(dir, sort));
     }
 }

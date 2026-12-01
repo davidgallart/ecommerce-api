@@ -2,6 +2,7 @@ package com.david.ecommerce.infrastructure.controller.product;
 
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
+import com.david.ecommerce.infrastructure.controller.PageRequests;
 import com.david.ecommerce.infrastructure.controller.product.request.ProductRequest;
 import com.david.ecommerce.infrastructure.controller.product.response.ProductResponse;
 import com.david.ecommerce.infrastructure.controller.response.PageResponse;
@@ -9,9 +10,7 @@ import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMap
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,11 +47,7 @@ public class ProductController {
         @RequestParam(defaultValue = "name") String sort,
         @RequestParam(defaultValue = "asc") String direction) {
 
-        Sort.Direction dir = direction.equalsIgnoreCase("desc")
-            ? Sort.Direction.DESC
-            : Sort.Direction.ASC;
-
-        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Pageable pageable = PageRequests.of(page, size, sort, direction);
 
         Page<Product> result = service.searchProducts(term, categoryId, pageable);
 
