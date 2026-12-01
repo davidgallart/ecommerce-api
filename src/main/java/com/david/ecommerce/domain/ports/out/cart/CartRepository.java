@@ -26,7 +26,7 @@ public interface CartRepository {
 
     void touchCart(UUID cartId);
 
-    void updateCartItem(UUID cartId, UUID productId, Integer quantity);
+    int updateCartItem(UUID cartId, UUID productId, Integer quantity);
 
     void deleteCartItem(UUID cartId, UUID productId);
 

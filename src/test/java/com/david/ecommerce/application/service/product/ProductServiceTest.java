@@ -3,6 +3,7 @@ package com.david.ecommerce.application.service.product;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.application.service.order.OrderTotalItems;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.product.Product;
@@ -95,6 +96,33 @@ class ProductServiceTest {
         assertEquals(1, result.size());
 
         verify(repository).getProductsOrderBy("name", "asc");
+    }
+
+    @Test
+    void getProductsOrderBy_upperCaseDirection_ok() {
+        when(repository.getProductsOrderBy("createdAt", "DESC")).thenReturn(List.of());
+
+        service.getProductsOrderBy("createdAt", "DESC");
+
+        verify(repository).getProductsOrderBy("createdAt", "DESC");
+    }
+
+    @Test
+    void getProductsOrderBy_unknownField_invalidInput() {
+        InvalidInputException exception = assertThrows(InvalidInputException.class,
+            () -> service.getProductsOrderBy("foo", "asc"));
+
+        assertEquals("Invalid sort field 'foo'. Allowed: name, price, stock, createdAt, updatedAt", exception.getMessage());
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void getProductsOrderBy_unknownDirection_invalidInput() {
+        InvalidInputException exception = assertThrows(InvalidInputException.class,
+            () -> service.getProductsOrderBy("name", "xyz"));
+
+        assertEquals("Invalid sort direction 'xyz'. Allowed: asc, desc", exception.getMessage());
+        verifyNoInteractions(repository);
     }
 
     @Test

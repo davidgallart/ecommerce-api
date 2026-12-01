@@ -69,8 +69,8 @@ public class CartRepositoryImpl implements CartRepository {
     }
 
     @Override
-    public void updateCartItem(UUID cartId, UUID productId, Integer quantity) {
-        itemJpaRepository.updateItem(cartId, productId, quantity);
+    public int updateCartItem(UUID cartId, UUID productId, Integer quantity) {
+        return itemJpaRepository.updateItem(cartId, productId, quantity);
     }
 
     @Override

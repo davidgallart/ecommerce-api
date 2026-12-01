@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class CartService implements CartUseCase {
+    private static final String CART_ITEM_NOT_FOUND = "Cart item not found";
+    private static final String OUT_OF_STOCK = "The stock of this product demanded is not currently available";
     private final CartRepository repository;
     private final ProductService productService;
 
@@ -52,29 +54,36 @@ public class CartService implements CartUseCase {
     }
 
     @Override
+    @Transactional
     public CartItem createCartItem(UUID userId, CartItem item) {
-        if (item.getQuantity() == null || item.getQuantity() <= 0) {
-            throw new InvalidInputException("Quantity must be greater than 0");
-        }
+        validateQuantity(item);
         Cart cart = getCart(userId);
         item.setCartId(cart.getId());
 
         productService.checkItem(item);
         int create = repository.createCartItem(item);
-        if (create == 1) {
-            return item;
-        } else {
+        if (create != 1) {
             throw new BusinessRuleViolationException("Not enough stock available for this product");
         }
+        return repository.getCartItem(cart.getId(), item.getProductId())
+            .orElseThrow(() -> new NotFoundException(CART_ITEM_NOT_FOUND));
     }
 
     @Override
     @Transactional
     public void updateCartItem(UUID userId, CartItem cartItem) {
+        validateQuantity(cartItem);
         Cart cart = getCart(userId);
 
-        repository.updateCartItem(cart.getId(), cartItem.getProductId(),
+        repository.getCartItem(cart.getId(), cartItem.getProductId())
+            .orElseThrow(() -> new NotFoundException(CART_ITEM_NOT_FOUND));
+        productService.checkItem(cartItem);
+
+        int updated = repository.updateCartItem(cart.getId(), cartItem.getProductId(),
             cartItem.getQuantity());
+        if (updated == 0) {
+            throw new BusinessRuleViolationException(OUT_OF_STOCK);
+        }
 
         repository.touchCart(cart.getId());
     }
@@ -99,6 +108,12 @@ public class CartService implements CartUseCase {
 
         repository.deleteCartItem(item.getCartId(), item.getProductId());
         repository.touchCart(cart.getId());
+    }
+
+    private void validateQuantity(CartItem item) {
+        if (item.getQuantity() == null || item.getQuantity() <= 0) {
+            throw new InvalidInputException("Quantity must be greater than 0");
+        }
     }
 
     private Cart getCart(UUID userId) {

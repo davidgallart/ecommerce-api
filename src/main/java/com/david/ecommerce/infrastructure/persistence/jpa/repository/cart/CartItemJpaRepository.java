@@ -50,8 +50,13 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
         where ci.product_id = :productId and ci.cart_id = :cartId
         """;
     String UPDATE_ITEM = """
-        Update cart_items set quantity = :quantity
-        where cart_id = :cartId and  product_id = :productId
+        UPDATE cart_items ci
+        SET quantity = :quantity
+        FROM products p
+        WHERE ci.cart_id = :cartId
+          AND ci.product_id = :productId
+          AND p.id = ci.product_id
+          AND p.stock >= :quantity
         """;
     String DELETE_ITEM = """
          DELETE FROM cart_items where cart_id = :cartId and product_id = :productId;
@@ -79,7 +84,7 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
     @Query(value = UPDATE_ITEM, nativeQuery = true)
     @Modifying
     @Transactional
-    void updateItem(@Param("cartId") UUID cartId,
+    int updateItem(@Param("cartId") UUID cartId,
                    @Param("productId") UUID productId,
                    @Param("quantity") Integer quantity);
 
