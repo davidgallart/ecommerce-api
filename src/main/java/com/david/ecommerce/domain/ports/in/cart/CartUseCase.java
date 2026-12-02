@@ -17,7 +17,7 @@ public interface CartUseCase {
 
     void deleteCartItem(UUID userId, UUID productId);
 
-    void cleanCart(UUID cartId);
+    void cleanCart(UUID userId);
 
     CartItem createCartItem(UUID userId, CartItem item);
 

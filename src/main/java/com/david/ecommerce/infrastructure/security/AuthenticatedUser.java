@@ -1,4 +1,4 @@
-package com.david.ecommerce.infrastructure.persistence.security;
+package com.david.ecommerce.infrastructure.security;
 
 import com.david.ecommerce.domain.model.users.Role;
 

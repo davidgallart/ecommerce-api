@@ -62,7 +62,7 @@ class PaymentServiceTest {
     private final String card = "4111111111111111";
 
     private Order buildOrder(OrderStatus status) {
-        return new Order(orderId, userId, status, total, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+        return new Order(orderId, userId, status, total, "EUR", null, List.of(), Instant.now(), Instant.now());
     }
 
     @Test

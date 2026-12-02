@@ -1,5 +1,6 @@
 package com.david.ecommerce.infrastructure.persistence.order;
 
+import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.model.order.Order;
 import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.order.OrderStatus;
@@ -7,6 +8,7 @@ import com.david.ecommerce.infrastructure.persistence.jpa.entity.order.OrderEnti
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.order.OrderItemJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.order.OrderJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.mappers.order.OrderMapper;
+import com.david.ecommerce.infrastructure.persistence.mappers.order.ShippingAddressJsonMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -41,6 +43,9 @@ class OrderRepositoryImplTest {
     @Mock
     private OrderMapper orderMapper;
 
+    @Mock
+    private ShippingAddressJsonMapper shippingAddressJsonMapper;
+
     @InjectMocks
     private OrderRepositoryImpl repository;
 
@@ -50,8 +55,10 @@ class OrderRepositoryImplTest {
         UUID userId = UUID.randomUUID();
         Instant now = Instant.now();
 
+        Address address = new Address();
         Order order = new Order(id, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), now, now);
+            2000L, "EUR", address, List.of(), now, now);
+        when(shippingAddressJsonMapper.toJson(address)).thenReturn("{}");
 
         repository.createOrder(order);
 
@@ -70,7 +77,7 @@ class OrderRepositoryImplTest {
         repository.createOrderItems(item, orderId);
 
         verify(itemRepository).createOrderItems(
-            any(UUID.class), eq(orderId), eq(item.getProductId()),
+            eq(item.getId()), eq(orderId), eq(item.getProductId()),
             eq("Producto"), eq(1000L), eq(2), eq(2000L)
         );
     }

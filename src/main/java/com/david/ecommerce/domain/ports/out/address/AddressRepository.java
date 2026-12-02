@@ -14,7 +14,7 @@ public interface AddressRepository {
 
     Optional<Address> findAddressByIdAndUserId(UUID addressId, UUID userId);
 
-    int save(Address address);
+    void save(Address address);
 
     int update(UUID addressId, UUID userId, Address address);
 

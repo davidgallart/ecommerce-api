@@ -9,6 +9,7 @@ public interface AddressUseCase {
     List<Address> findAll();
 
     List<Address> findAddressByUserId(UUID userId);
+    Address findAddressForUser(UUID addressId, UUID userId);
 
     Address save(UUID userId, Address address);
 

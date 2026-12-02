@@ -1,4 +1,4 @@
-package com.david.ecommerce.infrastructure.config;
+package com.david.ecommerce.infrastructure.security;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

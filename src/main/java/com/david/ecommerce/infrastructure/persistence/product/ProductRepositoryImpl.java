@@ -2,10 +2,8 @@ package com.david.ecommerce.infrastructure.persistence.product;
 
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.out.product.ProductRepository;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.product.ProductEntity;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.product.ProductJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMapper;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -14,7 +12,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,19 +34,6 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
-    public List<Product> getProductsOrderBy(String order, String dir) {
-        List<Product> result = new ArrayList<>();
-        if (dir.equalsIgnoreCase("desc")) {
-            result = mapper.toDomain(repository.findAll(Sort.by(Sort.Direction.DESC, order)));
-        } else {
-            result = mapper.toDomain(repository.findAll(Sort.by(Sort.Direction.ASC, order)));
-
-        }
-        return result;
-
-    }
-
-    @Override
     public Page<Product> search(String term, Integer categoryId, Pageable pageable) {
         String pattern = (term == null || term.isBlank())
             ? "%"
@@ -69,13 +53,8 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
-    @Transactional
     public Product save(Product product) {
-        ProductEntity entity = mapper.toEntity(product);
-        entity.setId(UUID.randomUUID());
-        entity.setCreatedAt(Instant.now());
-
-        return mapper.toDomain(repository.save(entity));
+        return mapper.toDomain(repository.save(mapper.toEntity(product)));
     }
 
     @Override
@@ -99,8 +78,8 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
-    public int changeStatus(UUID id, boolean status) {
-        return repository.changeState(id, status);
+    public int toggleStatus(UUID id) {
+        return repository.toggleStatus(id);
     }
 
     private Pageable toColumnSort(Pageable pageable) {

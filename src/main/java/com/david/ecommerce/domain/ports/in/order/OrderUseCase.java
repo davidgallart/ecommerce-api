@@ -2,6 +2,7 @@ package com.david.ecommerce.domain.ports.in.order;
 
 import com.david.ecommerce.domain.model.order.Order;
 import com.david.ecommerce.domain.model.order.OrderStatus;
+import com.david.ecommerce.domain.model.users.Role;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -15,11 +16,10 @@ public interface OrderUseCase {
 
     Page<Order> findAllOrders(Pageable pageable);
 
-    Order findOrderForUser(UUID orderId, UUID userId);
+    Order findOrder(UUID orderId, UUID requesterId, Role requesterRole);
 
     Order lockOrderForUser(UUID orderId, UUID userId);
 
-    Order findOrderById(UUID orderId);
 
     void updateOrderStatus(UUID orderId, OrderStatus status);
 

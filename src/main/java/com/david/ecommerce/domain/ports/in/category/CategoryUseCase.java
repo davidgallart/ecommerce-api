@@ -1,7 +1,6 @@
 package com.david.ecommerce.domain.ports.in.category;
 
 import com.david.ecommerce.domain.model.category.Category;
-import com.david.ecommerce.infrastructure.controller.category.request.CategoryRequest;
 
 import java.util.List;
 

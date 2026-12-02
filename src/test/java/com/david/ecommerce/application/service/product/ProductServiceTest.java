@@ -1,9 +1,8 @@
 package com.david.ecommerce.application.service.product;
 
 import com.david.ecommerce.domain.exceptions.NotFoundException;
-import com.david.ecommerce.application.service.order.OrderTotalItems;
+import com.david.ecommerce.domain.model.order.OrderTotalItems;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
-import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.product.Product;
@@ -28,6 +27,8 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -68,61 +69,6 @@ class ProductServiceTest {
         assertEquals(product, result.get(0));
 
         verify(repository).getAllProducts();
-    }
-
-    @Test
-    void getProductsOrderBy_ok() {
-        Product product = new Product(
-            UUID.randomUUID(),
-            "Producto",
-            "producto",
-            "Descripcion",
-            1000L,
-            "EUR",
-            10,
-            "SKU001",
-            true,
-            1,
-            Instant.now(),
-            Instant.now()
-        );
-
-        when(repository.getProductsOrderBy("name", "asc"))
-            .thenReturn(List.of(product));
-
-        List<Product> result = service.getProductsOrderBy("name", "asc");
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-
-        verify(repository).getProductsOrderBy("name", "asc");
-    }
-
-    @Test
-    void getProductsOrderBy_upperCaseDirection_ok() {
-        when(repository.getProductsOrderBy("createdAt", "DESC")).thenReturn(List.of());
-
-        service.getProductsOrderBy("createdAt", "DESC");
-
-        verify(repository).getProductsOrderBy("createdAt", "DESC");
-    }
-
-    @Test
-    void getProductsOrderBy_unknownField_invalidInput() {
-        InvalidInputException exception = assertThrows(InvalidInputException.class,
-            () -> service.getProductsOrderBy("foo", "asc"));
-
-        assertEquals("Invalid sort field 'foo'. Allowed: name, price, stock, createdAt, updatedAt", exception.getMessage());
-        verifyNoInteractions(repository);
-    }
-
-    @Test
-    void getProductsOrderBy_unknownDirection_invalidInput() {
-        InvalidInputException exception = assertThrows(InvalidInputException.class,
-            () -> service.getProductsOrderBy("name", "xyz"));
-
-        assertEquals("Invalid sort direction 'xyz'. Allowed: asc, desc", exception.getMessage());
-        verifyNoInteractions(repository);
     }
 
     @Test
@@ -234,10 +180,16 @@ class ProductServiceTest {
 
         when(repository.save(product)).thenReturn(product);
 
+        Instant before = Instant.now();
+        UUID originalId = product.getId();
+
         Product result = service.createProduct(product);
 
         assertNotNull(result);
         assertEquals(product, result);
+        assertNotNull(product.getId());
+        assertNotEquals(originalId, product.getId());
+        assertFalse(product.getCreatedAt().isBefore(before));
 
         verify(repository).save(product);
     }
@@ -303,33 +255,23 @@ class ProductServiceTest {
     void changeStatus_ok() {
         UUID id = UUID.randomUUID();
 
-        Product product = new Product();
-        product.setId(id);
-        product.setActive(true);
-
-        when(repository.getProductById(id))
-            .thenReturn(Optional.of(product));
+        when(repository.toggleStatus(id)).thenReturn(1);
 
         service.changeStatus(id);
 
-        verify(repository).getProductById(id);
-        verify(repository).changeStatus(id, false);
+        verify(repository).toggleStatus(id);
     }
 
     @Test
     void changeStatus_notFound() {
         UUID id = UUID.randomUUID();
 
-        when(repository.getProductById(id))
-            .thenReturn(Optional.empty());
+        when(repository.toggleStatus(id)).thenReturn(0);
 
         assertThrows(
             NotFoundException.class,
             () -> service.changeStatus(id)
         );
-
-        verify(repository).getProductById(id);
-        verify(repository, never()).changeStatus(any(), anyBoolean());
     }
 
     private Product createProduct() {

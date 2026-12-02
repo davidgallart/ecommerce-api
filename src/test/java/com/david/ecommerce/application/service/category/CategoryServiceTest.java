@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.category;
 
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.category.Category;
 import com.david.ecommerce.domain.ports.out.category.CategoryRepository;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -112,15 +114,40 @@ class CategoryServiceTest {
             true
         );
 
+        when(repository.updateCategory(1, category)).thenReturn(1);
+
         service.updateCategory(1, category);
 
         verify(repository).updateCategory(1, category);
     }
 
     @Test
+    void updateCategory_notFound_error() {
+        Category category = new Category(1, "Categoria", "categoria", "Descripcion", true);
+
+        when(repository.updateCategory(1, category)).thenReturn(0);
+
+        NotFoundException exception = assertThrows(NotFoundException.class,
+            () -> service.updateCategory(1, category));
+
+        assertEquals("Category not found", exception.getMessage());
+    }
+
+    @Test
     void deleteCategory_ok() {
+        when(repository.findById(1)).thenReturn(Optional.of(new Category()));
+
         service.deleteCategory(1);
 
         verify(repository).deleteCategory(1);
+    }
+
+    @Test
+    void deleteCategory_notFound_error() {
+        when(repository.findById(1)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.deleteCategory(1));
+
+        verify(repository, never()).deleteCategory(1);
     }
 }

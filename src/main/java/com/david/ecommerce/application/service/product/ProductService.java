@@ -1,32 +1,34 @@
 package com.david.ecommerce.application.service.product;
 
-import com.david.ecommerce.application.service.order.OrderTotalItems;
+import com.david.ecommerce.application.service.PageableSanitizer;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
-import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.order.OrderItem;
+import com.david.ecommerce.domain.model.order.OrderTotalItems;
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.product.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class ProductService implements ProductUseCase {
     private static final String OUT_OF_STOCK = "The stock of this product demanded is not currently available";
-    private final ProductRepository repository;
+    private static final Set<String> SORT_FIELDS = Set.of("name", "price", "stock", "createdAt", "updatedAt");
 
-    private static final List<String> SORT_FIELDS = List.of("name", "price", "stock", "createdAt", "updatedAt");
+    private final ProductRepository repository;
 
     @Override
     public List<Product> getAllProducts() {
@@ -34,19 +36,9 @@ public class ProductService implements ProductUseCase {
     }
 
     @Override
-    public List<Product> getProductsOrderBy(String order, String dir) {
-        if (!SORT_FIELDS.contains(order)) {
-            throw new InvalidInputException("Invalid sort field '" + order + "'. Allowed: " + String.join(", ", SORT_FIELDS));
-        }
-        if (!"asc".equalsIgnoreCase(dir) && !"desc".equalsIgnoreCase(dir)) {
-            throw new InvalidInputException("Invalid sort direction '" + dir + "'. Allowed: asc, desc");
-        }
-        return repository.getProductsOrderBy(order, dir);
-    }
-
-    @Override
     public Page<Product> searchProducts(String term, Integer categoryId, Pageable pageable) {
-        return repository.search(term, categoryId, buildSafePageable(pageable));
+        return repository.search(term, categoryId,
+            PageableSanitizer.sanitize(pageable, SORT_FIELDS, "name", Sort.Direction.ASC));
     }
 
     @Override
@@ -61,23 +53,28 @@ public class ProductService implements ProductUseCase {
     }
 
     @Override
-    public Product createProduct(Product request) {
-        return repository.save(request);
+    @Transactional
+    public Product createProduct(Product product) {
+        product.setId(UUID.randomUUID());
+        product.setCreatedAt(Instant.now());
+        return repository.save(product);
     }
 
     @Override
-    public void updateProduct(UUID id, Product request) {
-        int updated = repository.update(id, request);
+    @Transactional
+    public void updateProduct(UUID id, Product product) {
+        int updated = repository.update(id, product);
         if (updated == 0) {
             throw new NotFoundException("Product with id " + id + " not found");
         }
     }
 
     @Override
+    @Transactional
     public void changeStatus(UUID id) {
-        Product product = findProductOrThrow(id);
-        repository.changeStatus(id, !product.getActive());
-
+        if (repository.toggleStatus(id) == 0) {
+            throw new NotFoundException("Product with id " + id + " not found");
+        }
     }
 
     @Override
@@ -87,6 +84,7 @@ public class ProductService implements ProductUseCase {
     }
 
     @Override
+    @Transactional
     public OrderTotalItems checkoutCart(List<CartItem> cartItems, UUID orderId) {
 
         long totalAmount = 0;
@@ -110,6 +108,7 @@ public class ProductService implements ProductUseCase {
     }
 
     @Override
+    @Transactional
     public void restoreStock(List<OrderItem> items) {
         for (OrderItem item : items) {
             repository.increaseStock(item.getProductId(), item.getQuantity());
@@ -127,17 +126,5 @@ public class ProductService implements ProductUseCase {
         } else if (item.getQuantity() > product.getStock()) {
             throw new BusinessRuleViolationException(OUT_OF_STOCK);
         }
-    }
-
-    private Pageable buildSafePageable(Pageable pageable) {
-        Sort sort = pageable.getSort();
-        if (sort.isUnsorted()) {
-            return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-                Sort.by(Sort.Direction.ASC, "name"));
-        }
-        Sort.Order order = sort.iterator().next();
-        String property = SORT_FIELDS.contains(order.getProperty()) ? order.getProperty() : "name";
-        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-            Sort.by(order.getDirection(), property));
     }
 }

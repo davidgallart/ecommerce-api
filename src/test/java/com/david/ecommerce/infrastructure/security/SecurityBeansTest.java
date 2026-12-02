@@ -1,4 +1,4 @@
-package com.david.ecommerce.infrastructure.persistence.security;
+package com.david.ecommerce.infrastructure.security;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;

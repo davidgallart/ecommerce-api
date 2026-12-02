@@ -1,6 +1,5 @@
-package com.david.ecommerce.infrastructure.config;
+package com.david.ecommerce.infrastructure.security;
 
-import com.david.ecommerce.infrastructure.persistence.security.JwtAuthenticationFilter;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

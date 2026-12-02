@@ -7,6 +7,7 @@ import com.david.ecommerce.domain.ports.out.order.OrderRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.order.OrderItemJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.order.OrderJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.mappers.order.OrderMapper;
+import com.david.ecommerce.infrastructure.persistence.mappers.order.ShippingAddressJsonMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     private final OrderJpaRepository orderRepository;
     private final OrderItemJpaRepository itemRepository;
     private final OrderMapper orderMapper;
+    private final ShippingAddressJsonMapper shippingAddressJsonMapper;
 
 
     @Override
@@ -29,13 +31,13 @@ public class OrderRepositoryImpl implements OrderRepository {
 
         orderRepository.createOrder(order.getId(), order.getUserId(),
             order.getStatus().toString(), order.getTotalAmount(),
-            order.getCurrency(), order.getShippingAddressSnapshot(),
+            order.getCurrency(), shippingAddressJsonMapper.toJson(order.getShippingAddress()),
             order.getCreatedAt(), order.getCreatedAt());
     }
 
     @Override
     public void createOrderItems(OrderItem item, UUID orderId) {
-        itemRepository.createOrderItems(UUID.randomUUID(), orderId,
+        itemRepository.createOrderItems(item.getId(), orderId,
             item.getProductId(), item.getProductNameSnapshot(),
             item.getUnitPrice(), item.getQuantity(), item.getLineTotal());
     }

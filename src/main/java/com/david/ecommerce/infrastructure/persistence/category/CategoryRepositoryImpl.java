@@ -1,6 +1,5 @@
 package com.david.ecommerce.infrastructure.persistence.category;
 
-import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.category.Category;
 import com.david.ecommerce.domain.ports.out.category.CategoryRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.category.CategoryEntity;
@@ -35,11 +34,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
-    public void updateCategory(Integer id, Category category) {
-        int updated = repository.update(id, category.getName(), category.getSlug(), category.getDescription(), category.getActive());
-        if (updated == 0) {
-            throw new NotFoundException("Category not found");
-        }
+    public int updateCategory(Integer id, Category category) {
+        return repository.update(id, category.getName(), category.getSlug(), category.getDescription(), category.getActive());
     }
 
 

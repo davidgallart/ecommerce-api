@@ -1,7 +1,7 @@
 package com.david.ecommerce.infrastructure.persistence.jpa.repository.product;
 
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.product.ProductEntity;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -41,10 +41,10 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
          WHERE id = :id
         """;
 
-    String CHANGE_STATUS = """
-         UPDATE products
-        SET active = :status
-         WHERE id = :id
+    String TOGGLE_STATUS = """
+        UPDATE products
+        SET active = NOT active
+        WHERE id = :id
         """;
 
     String SEARCH_PRODUCTS = """
@@ -88,8 +88,8 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
 
     @Modifying
     @Transactional
-    @Query(value = CHANGE_STATUS, nativeQuery = true)
-    int changeState(@Param("id") UUID id, @Param("status") boolean status);
+    @Query(value = TOGGLE_STATUS, nativeQuery = true)
+    int toggleStatus(@Param("id") UUID id);
 
     Optional<ProductEntity> findBySlug(String slug);
 

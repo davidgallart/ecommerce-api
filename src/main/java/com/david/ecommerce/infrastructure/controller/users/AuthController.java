@@ -1,6 +1,6 @@
 package com.david.ecommerce.infrastructure.controller.users;
 
-import com.david.ecommerce.application.service.security.AuthService;
+import com.david.ecommerce.domain.ports.in.security.AuthUseCase;
 import com.david.ecommerce.infrastructure.controller.users.request.LoginRequest;
 import com.david.ecommerce.infrastructure.controller.users.response.AuthResponse;
 import jakarta.validation.Valid;
@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final AuthService authService;
+    private final AuthUseCase authService;
 
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest req) {
-        return authService.login(req);
+        return new AuthResponse(authService.login(req.getEmail(), req.getPassword()));
     }
 }

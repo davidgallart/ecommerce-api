@@ -34,8 +34,8 @@ public class AddressRepositoryImpl implements AddressRepository {
     }
 
     @Override
-    public int save(Address address) {
-        return repository.createAddress(address.getId(), address.getUserId(), address.getFullName(), address.getStreet(), address.getCity(), address.getPostalCode(), address.getCountry(), address.getPhone(), address.getIsDefault());
+    public void save(Address address) {
+        repository.createAddress(address.getId(), address.getUserId(), address.getFullName(), address.getStreet(), address.getCity(), address.getPostalCode(), address.getCountry(), address.getPhone(), address.getIsDefault());
     }
 
     @Override

@@ -12,7 +12,6 @@ public interface CartRepository {
 
     List<CartItem> getItems();
 
-    Optional<Cart> getCartById(UUID cartId);
 
     Optional<Cart> getCartByUserId(UUID userId);
 
@@ -20,7 +19,7 @@ public interface CartRepository {
 
     List<CartItem> getCartItems(UUID cartId);
 
-    void createCart(UUID userId);
+    void createCart(Cart cart);
 
     int createCartItem(CartItem cartItem);
 

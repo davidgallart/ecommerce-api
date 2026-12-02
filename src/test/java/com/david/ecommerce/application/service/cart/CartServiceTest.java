@@ -1,13 +1,14 @@
 package com.david.ecommerce.application.service.cart;
 
-import com.david.ecommerce.application.service.product.ProductService;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
+import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.cart.CartRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -29,7 +30,7 @@ class CartServiceTest {
     private CartRepository repository;
 
     @Mock
-    private ProductService productService;
+    private ProductUseCase productService;
 
     @InjectMocks
     private CartService service;
@@ -122,7 +123,11 @@ class CartServiceTest {
 
         service.createCart(userId);
 
-        verify(repository, times(1)).createCart(userId);
+        ArgumentCaptor<Cart> captor = ArgumentCaptor.forClass(Cart.class);
+        verify(repository, times(1)).createCart(captor.capture());
+        assertEquals(userId, captor.getValue().getUserId());
+        assertNotNull(captor.getValue().getId());
+        assertNotNull(captor.getValue().getCreatedAt());
     }
 
     @Test

@@ -8,7 +8,7 @@ import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.users.UsersUseCase;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -62,6 +62,7 @@ public class UsersService implements UsersUseCase {
     }
 
     @Override
+    @Transactional
     public void deleteUser(UUID id) {
         findUserById(id);
         repository.deactivateUser(id);

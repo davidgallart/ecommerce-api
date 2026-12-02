@@ -1,5 +1,6 @@
 package com.david.ecommerce.domain.model.order;
 
+import com.david.ecommerce.domain.model.address.Address;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,7 +25,7 @@ public class Order {
 
     private String currency;
 
-    private String shippingAddressSnapshot;
+    private Address shippingAddress;
 
     private List<OrderItem> items;
 

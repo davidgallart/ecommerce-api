@@ -7,9 +7,10 @@ import com.david.ecommerce.infrastructure.controller.cart.response.CartItemRespo
 import com.david.ecommerce.infrastructure.controller.cart.response.CartResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartItemMapper;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartMapper;
-import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
+import com.david.ecommerce.infrastructure.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -48,7 +49,7 @@ public class CartController {
     public ResponseEntity<CartItemResponse> createCartItem(
         @AuthenticationPrincipal AuthenticatedUser user,
         @Valid @RequestBody CartItemRequest request) {
-        return ResponseEntity.ok(
+        return ResponseEntity.status(HttpStatus.CREATED).body(
             itemMapper.toResponse(service.createCartItem(user.id(),
                 itemMapper.toDomain(request))));
     }
