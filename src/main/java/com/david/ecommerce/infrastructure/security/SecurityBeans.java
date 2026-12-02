@@ -1,4 +1,4 @@
-package com.david.ecommerce.infrastructure.persistence.security;
+package com.david.ecommerce.infrastructure.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

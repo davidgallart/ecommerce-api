@@ -2,7 +2,7 @@ package com.david.ecommerce.infrastructure.persistence.jpa.repository.address;
 
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.address.AddressEntity;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,7 +14,17 @@ import java.util.UUID;
 
 public interface AddressJpaRepository extends JpaRepository<AddressEntity, UUID> {
     String CREATE_ADDRESS = """
-        INSERT INTO addresses  VALUES (
+        INSERT INTO addresses (
+            id,
+            user_id,
+            full_name,
+            street,
+            city,
+            postal_code,
+            country,
+            phone,
+            is_default
+        ) VALUES (
             :id,
             :userId,
             :fullName,

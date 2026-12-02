@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.payments;
 
+import com.david.ecommerce.application.service.PageableSanitizer;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.ConflictException;
 import com.david.ecommerce.domain.exceptions.InvalidInputException;
@@ -14,14 +15,13 @@ import com.david.ecommerce.domain.ports.in.order.OrderUseCase;
 import com.david.ecommerce.domain.ports.in.payments.PaymentUseCase;
 import com.david.ecommerce.domain.ports.out.payments.PaymentGateway;
 import com.david.ecommerce.domain.ports.out.payments.PaymentRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Set;
@@ -35,12 +35,7 @@ public class PaymentService implements PaymentUseCase {
     private final PaymentGateway paymentGateway;
     private final OrderUseCase orderService;
 
-    private static final Set<String> SORT_FIELDS = Set.of(
-        "createdAt",
-        "amount",
-        "status",
-        "method"
-    );
+    private static final Set<String> SORT_FIELDS = Set.of("createdAt", "amount", "status", "method");
 
     @Override
     @Transactional
@@ -84,12 +79,12 @@ public class PaymentService implements PaymentUseCase {
 
     @Override
     public Page<Payment> findPaymentsByUserId(UUID userId, Pageable pageable) {
-        return repository.findPaymentsByUserId(userId, buildSafePageable(pageable));
+        return repository.findPaymentsByUserId(userId, sanitize(pageable));
     }
 
     @Override
     public Page<Payment> findAllPayments(Pageable pageable) {
-        return repository.findAllPayments(buildSafePageable(pageable));
+        return repository.findAllPayments(sanitize(pageable));
     }
 
     @Override
@@ -111,15 +106,7 @@ public class PaymentService implements PaymentUseCase {
         return payment;
     }
 
-    private Pageable buildSafePageable(Pageable pageable) {
-        Sort sort = pageable.getSort();
-        if (sort.isUnsorted()) {
-            return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-                Sort.by(Sort.Direction.DESC, "createdAt"));
-        }
-        Sort.Order order = sort.iterator().next();
-        String property = SORT_FIELDS.contains(order.getProperty()) ? order.getProperty() : "createdAt";
-        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-            Sort.by(order.getDirection(), property));
+    private Pageable sanitize(Pageable pageable) {
+        return PageableSanitizer.sanitize(pageable, SORT_FIELDS, "createdAt", Sort.Direction.DESC);
     }
 }

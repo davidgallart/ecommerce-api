@@ -5,7 +5,7 @@ import com.david.ecommerce.domain.ports.in.address.AddressUseCase;
 import com.david.ecommerce.infrastructure.controller.address.request.AddressRequest;
 import com.david.ecommerce.infrastructure.controller.address.response.AddressResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.address.AddressMapper;
-import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
+import com.david.ecommerce.infrastructure.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

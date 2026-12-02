@@ -1,8 +1,6 @@
-package com.david.ecommerce.infrastructure.persistence.security;
+package com.david.ecommerce.infrastructure.security;
 
-import com.david.ecommerce.application.service.security.JwtService;
-import com.david.ecommerce.infrastructure.config.SecurityErrorHandler;
-import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
+import com.david.ecommerce.domain.ports.out.users.UsersRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,7 +23,7 @@ import java.util.UUID;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final UsersJpaRepository repository;
+    private final UsersRepository repository;
     private final SecurityErrorHandler securityErrorHandler;
 
 
@@ -51,7 +49,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         UUID userId = jwtService.extractUserId(token);
 
-        AuthenticatedUser user = repository.findAuthenticatedUserById(userId).orElse(null);
+        AuthenticatedUser user = repository.findActiveUserById(userId)
+            .map(u -> new AuthenticatedUser(u.getId(), u.getEmail(), u.getRole()))
+            .orElse(null);
 
         if (user == null) {
             securityErrorHandler.write(response, HttpStatus.UNAUTHORIZED, "User of this token no longer exists", request);

@@ -1,17 +1,18 @@
 package com.david.ecommerce.application.service.cart;
 
-import com.david.ecommerce.application.service.product.ProductService;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
+import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.cart.CartRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,7 +24,7 @@ public class CartService implements CartUseCase {
     private static final String CART_ITEM_NOT_FOUND = "Cart item not found";
     private static final String OUT_OF_STOCK = "The stock of this product demanded is not currently available";
     private final CartRepository repository;
-    private final ProductService productService;
+    private final ProductUseCase productService;
 
     @Override
     public List<Cart> getAllCart() {
@@ -49,8 +50,9 @@ public class CartService implements CartUseCase {
     }
 
     @Override
+    @Transactional
     public void createCart(UUID userId) {
-        repository.createCart(userId);
+        repository.createCart(new Cart(UUID.randomUUID(), userId, Instant.now(), null));
     }
 
     @Override
@@ -104,7 +106,7 @@ public class CartService implements CartUseCase {
         Cart cart = getCart(userId);
 
         CartItem item = repository.getCartItem(cart.getId(), productId)
-            .orElseThrow(() -> new NotFoundException("Cart item not found"));
+            .orElseThrow(() -> new NotFoundException(CART_ITEM_NOT_FOUND));
 
         repository.deleteCartItem(item.getCartId(), item.getProductId());
         repository.touchCart(cart.getId());

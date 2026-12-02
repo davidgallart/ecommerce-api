@@ -1,6 +1,5 @@
-package com.david.ecommerce.infrastructure.config;
+package com.david.ecommerce.infrastructure.security;
 
-import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import io.github.bucket4j.Bucket;

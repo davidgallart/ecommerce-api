@@ -1,7 +1,6 @@
 package com.david.ecommerce.infrastructure.controller.order;
 
 import com.david.ecommerce.domain.model.order.Order;
-import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.ports.in.order.OrderUseCase;
 import com.david.ecommerce.infrastructure.controller.PageRequests;
 import com.david.ecommerce.infrastructure.controller.order.request.OrderRequest;
@@ -9,7 +8,7 @@ import com.david.ecommerce.infrastructure.controller.order.request.OrderStatusRe
 import com.david.ecommerce.infrastructure.controller.order.response.OrderResponse;
 import com.david.ecommerce.infrastructure.controller.response.PageResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.order.OrderMapper;
-import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
+import com.david.ecommerce.infrastructure.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -61,9 +60,7 @@ public class OrderController {
         @PathVariable UUID orderId,
         @AuthenticationPrincipal AuthenticatedUser user) {
 
-        Order order = user.role() == Role.ADMIN
-            ? service.findOrderById(orderId)
-            : service.findOrderForUser(orderId, user.id());
+        Order order = service.findOrder(orderId, user.id(), user.role());
         return ResponseEntity.ok(orderMapper.toResponse(order));
     }
 

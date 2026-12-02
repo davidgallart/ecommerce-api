@@ -1,4 +1,4 @@
-package com.david.ecommerce.infrastructure.config;
+package com.david.ecommerce.infrastructure.security;
 
 import com.david.ecommerce.infrastructure.controller.response.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;

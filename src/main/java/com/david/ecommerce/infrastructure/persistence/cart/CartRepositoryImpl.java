@@ -6,7 +6,6 @@ import com.david.ecommerce.domain.ports.out.cart.CartRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartItemMapper;
-import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -20,7 +19,6 @@ import java.util.UUID;
 public class CartRepositoryImpl implements CartRepository {
     private final CartJpaRepository cartJpaRepository;
     private final CartItemJpaRepository itemJpaRepository;
-    private final CartMapper mapper;
     private final CartItemMapper itemMapper;
 
     @Override
@@ -31,11 +29,6 @@ public class CartRepositoryImpl implements CartRepository {
     @Override
     public List<CartItem> getItems() {
         return itemJpaRepository.findItems();
-    }
-
-    @Override
-    public Optional<Cart> getCartById(UUID cartId) {
-        return cartJpaRepository.findById(cartId).map(mapper::toDomain);
     }
 
     @Override
@@ -54,8 +47,8 @@ public class CartRepositoryImpl implements CartRepository {
     }
 
     @Override
-    public void createCart(UUID userId) {
-        cartJpaRepository.createCart(UUID.randomUUID(), userId, Instant.now());
+    public void createCart(Cart cart) {
+        cartJpaRepository.createCart(cart.getId(), cart.getUserId(), cart.getCreatedAt());
     }
 
     @Override

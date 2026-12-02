@@ -5,7 +5,7 @@ import com.david.ecommerce.infrastructure.controller.users.request.AdminUpdateUs
 import com.david.ecommerce.infrastructure.controller.users.request.UpdateProfileRequest;
 import com.david.ecommerce.infrastructure.controller.users.response.UsersResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.users.UsersMapper;
-import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
+import com.david.ecommerce.infrastructure.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

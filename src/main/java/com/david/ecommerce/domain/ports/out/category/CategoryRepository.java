@@ -10,6 +10,6 @@ public interface CategoryRepository {
 
     Optional<Category> findById(Integer id);
     Category saveCategory(Category category);
-    void updateCategory(Integer id, Category category);
+    int updateCategory(Integer id, Category category);
     void deleteCategory(Integer id);
 }

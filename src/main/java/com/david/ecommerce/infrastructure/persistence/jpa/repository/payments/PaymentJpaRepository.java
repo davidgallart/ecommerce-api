@@ -2,7 +2,7 @@ package com.david.ecommerce.infrastructure.persistence.jpa.repository.payments;
 
 import com.david.ecommerce.domain.model.payments.PaymentStatus;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.payments.PaymentEntity;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

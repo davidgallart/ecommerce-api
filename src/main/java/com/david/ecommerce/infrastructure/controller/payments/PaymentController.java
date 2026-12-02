@@ -7,7 +7,7 @@ import com.david.ecommerce.infrastructure.controller.payments.request.PaymentReq
 import com.david.ecommerce.infrastructure.controller.payments.response.PaymentResponse;
 import com.david.ecommerce.infrastructure.controller.response.PageResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.payments.PaymentMapper;
-import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
+import com.david.ecommerce.infrastructure.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

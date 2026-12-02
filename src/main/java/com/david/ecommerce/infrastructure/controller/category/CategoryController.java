@@ -6,6 +6,7 @@ import com.david.ecommerce.infrastructure.controller.category.response.CategoryR
 import com.david.ecommerce.infrastructure.persistence.mappers.category.CategoryMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -40,7 +41,8 @@ public class CategoryController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/create")
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryRequest category) {
-        return ResponseEntity.ok(mapper.toResponse(service.saveCategory(mapper.toDomain(category))));
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(mapper.toResponse(service.saveCategory(mapper.toDomain(category))));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")

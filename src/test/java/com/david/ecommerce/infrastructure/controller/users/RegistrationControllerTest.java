@@ -1,6 +1,6 @@
 package com.david.ecommerce.infrastructure.controller.users;
 
-import com.david.ecommerce.application.service.security.AuthService;
+import com.david.ecommerce.domain.ports.in.security.AuthUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
@@ -10,7 +10,7 @@ import static org.mockito.Mockito.mock;
 class RegistrationControllerTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-        .withBean(AuthService.class, () -> mock(AuthService.class))
+        .withBean(AuthUseCase.class, () -> mock(AuthUseCase.class))
         .withUserConfiguration(RegistrationController.class);
 
     @Test

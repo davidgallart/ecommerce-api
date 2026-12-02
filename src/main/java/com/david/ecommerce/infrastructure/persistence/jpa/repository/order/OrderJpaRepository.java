@@ -2,7 +2,7 @@ package com.david.ecommerce.infrastructure.persistence.jpa.repository.order;
 
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.order.OrderEntity;
 import jakarta.persistence.LockModeType;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;

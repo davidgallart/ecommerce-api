@@ -13,6 +13,7 @@ public interface UsersRepository {
     void createUser(Users user);
 
     Optional<Users> findUserById(UUID id);
+    Optional<Users> findActiveUserById(UUID id);
 
     Optional<Users> findUserByEmail(String email);
 

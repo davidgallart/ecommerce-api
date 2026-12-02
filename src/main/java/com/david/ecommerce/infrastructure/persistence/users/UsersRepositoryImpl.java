@@ -34,6 +34,11 @@ public class UsersRepositoryImpl implements UsersRepository {
     }
 
     @Override
+    public Optional<Users> findActiveUserById(UUID id) {
+        return repository.findByIdAndActiveTrue(id).map(mapper::toDomain);
+    }
+
+    @Override
     public Optional<Users> findUserByEmail(String email) {
         return repository.findByEmail(email).map(mapper::toDomain);
     }

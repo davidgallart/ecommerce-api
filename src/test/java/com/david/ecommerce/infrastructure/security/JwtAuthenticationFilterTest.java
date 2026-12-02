@@ -1,9 +1,8 @@
-package com.david.ecommerce.infrastructure.persistence.security;
+package com.david.ecommerce.infrastructure.security;
 
-import com.david.ecommerce.application.service.security.JwtService;
 import com.david.ecommerce.domain.model.users.Role;
-import com.david.ecommerce.infrastructure.config.SecurityErrorHandler;
-import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
+import com.david.ecommerce.domain.model.users.Users;
+import com.david.ecommerce.domain.ports.out.users.UsersRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -36,7 +35,7 @@ class JwtAuthenticationFilterTest {
     private JwtService jwtService;
 
     @Mock
-    private UsersJpaRepository repository;
+    private UsersRepository repository;
 
     @Mock
     private HttpServletRequest request;
@@ -116,7 +115,7 @@ class JwtAuthenticationFilterTest {
         when(jwtService.extractUserId("token"))
             .thenReturn(userId);
 
-        when(repository.findAuthenticatedUserById(userId))
+        when(repository.findActiveUserById(userId))
             .thenReturn(Optional.empty());
 
         filter.doFilterInternal(request, response, chain);
@@ -136,6 +135,10 @@ class JwtAuthenticationFilterTest {
     void authentication_ok() throws Exception {
         UUID userId = UUID.randomUUID();
 
+        Users domainUser = new Users();
+        domainUser.setId(userId);
+        domainUser.setEmail("email@email.com");
+        domainUser.setRole(Role.CUSTOMER);
         AuthenticatedUser user = new AuthenticatedUser(userId, "email@email.com", Role.CUSTOMER);
 
         when(request.getHeader("Authorization"))
@@ -147,8 +150,8 @@ class JwtAuthenticationFilterTest {
         when(jwtService.extractUserId("token"))
             .thenReturn(userId);
 
-        when(repository.findAuthenticatedUserById(userId))
-            .thenReturn(Optional.of(user));
+        when(repository.findActiveUserById(userId))
+            .thenReturn(Optional.of(domainUser));
 
         filter.doFilterInternal(request, response, chain);
 

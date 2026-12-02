@@ -1,6 +1,6 @@
 package com.david.ecommerce.domain.ports.in.product;
 
-import com.david.ecommerce.application.service.order.OrderTotalItems;
+import com.david.ecommerce.domain.model.order.OrderTotalItems;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.product.Product;
@@ -13,7 +13,6 @@ import java.util.UUID;
 public interface ProductUseCase {
     List<Product> getAllProducts();
 
-    List<Product> getProductsOrderBy(String order, String dir);
 
     Page<Product> searchProducts(String term, Integer categoryId, Pageable pageable);
 

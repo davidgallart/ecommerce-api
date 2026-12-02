@@ -57,40 +57,6 @@ class ProductRepositoryImplTest {
     }
 
     @Test
-    void getProductsOrderBy_desc_ok() {
-        List<ProductEntity> entities = List.of(new ProductEntity());
-        List<Product> products = List.of(new Product());
-
-        when(jpaRepository.findAll(any(Sort.class))).thenReturn(entities);
-        when(mapper.toDomain(entities)).thenReturn(products);
-
-        List<Product> result =
-            repository.getProductsOrderBy("name", "desc");
-
-        assertEquals(products, result);
-
-        verify(jpaRepository).findAll(any(Sort.class));
-        verify(mapper).toDomain(entities);
-    }
-
-    @Test
-    void getProductsOrderBy_asc_ok() {
-        List<ProductEntity> entities = List.of(new ProductEntity());
-        List<Product> products = List.of(new Product());
-
-        when(jpaRepository.findAll(any(Sort.class))).thenReturn(entities);
-        when(mapper.toDomain(entities)).thenReturn(products);
-
-        List<Product> result =
-            repository.getProductsOrderBy("name", "asc");
-
-        assertEquals(products, result);
-
-        verify(jpaRepository).findAll(any(Sort.class));
-        verify(mapper).toDomain(entities);
-    }
-
-    @Test
     void getProductById_ok() {
         UUID id = UUID.randomUUID();
 
@@ -178,8 +144,6 @@ class ProductRepositoryImplTest {
         Product result = repository.save(product);
 
         assertEquals(product, result);
-        assertNotNull(entity.getId());
-        assertNotNull(entity.getCreatedAt());
 
         verify(mapper).toEntity(product);
         verify(jpaRepository).save(entity);
@@ -238,17 +202,16 @@ class ProductRepositoryImplTest {
         );
     }
     @Test
-    void changeStatus_ok() {
+    void toggleStatus_ok() {
         UUID id = UUID.randomUUID();
 
-        when(jpaRepository.changeState(id, false))
-            .thenReturn(1);
+        when(jpaRepository.toggleStatus(id)).thenReturn(1);
 
-        int result = repository.changeStatus(id, false);
+        int result = repository.toggleStatus(id);
 
         assertEquals(1, result);
 
-        verify(jpaRepository).changeState(id, false);
+        verify(jpaRepository).toggleStatus(id);
     }
 
     @Test

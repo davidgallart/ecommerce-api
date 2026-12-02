@@ -118,21 +118,7 @@ class AddressRepositoryImplTest {
             true
         );
 
-        when(jpaRepository.createAddress(
-            address.getId(),
-            address.getUserId(),
-            address.getFullName(),
-            address.getStreet(),
-            address.getCity(),
-            address.getPostalCode(),
-            address.getCountry(),
-            address.getPhone(),
-            address.getIsDefault()
-        )).thenReturn(1);
-
-        int result = repository.save(address);
-
-        assertEquals(1, result);
+        repository.save(address);
 
         verify(jpaRepository).createAddress(
             address.getId(),

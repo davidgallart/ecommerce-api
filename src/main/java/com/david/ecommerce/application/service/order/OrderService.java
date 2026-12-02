@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.order;
 
+import com.david.ecommerce.application.service.PageableSanitizer;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.ConflictException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
@@ -8,24 +9,22 @@ import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.order.Order;
 import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.order.OrderStatus;
+import com.david.ecommerce.domain.model.order.OrderTotalItems;
+import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.ports.in.address.AddressUseCase;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.domain.ports.in.order.OrderUseCase;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.order.OrderRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -33,18 +32,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class OrderService implements OrderUseCase {
-    private final OrderRepository repository;
-    private final CartUseCase cartService;
-    private final AddressUseCase addressService;
-    private final ProductUseCase productService;
-    private final ObjectMapper objectMapper;
-
-    private static final Set<String> SORT_FIELDS = Set.of(
-        "createdAt",
-        "totalAmount",
-        "status"
-    );
-
+    private static final String ORDER_NOT_FOUND = "Order not found";
+    private static final Set<String> SORT_FIELDS = Set.of("createdAt", "totalAmount", "status");
     private static final Map<OrderStatus, Set<OrderStatus>> ALLOWED_TRANSITIONS = new EnumMap<>(OrderStatus.class);
 
     static {
@@ -55,6 +44,11 @@ public class OrderService implements OrderUseCase {
         ALLOWED_TRANSITIONS.put(OrderStatus.CANCELLED, Set.of());
     }
 
+    private final OrderRepository repository;
+    private final CartUseCase cartService;
+    private final AddressUseCase addressService;
+    private final ProductUseCase productService;
+
     @Override
     @Transactional
     public Order createOrder(UUID userId, UUID addressId) {
@@ -62,24 +56,13 @@ public class OrderService implements OrderUseCase {
         if (cart.getItems().isEmpty()) {
             throw new BusinessRuleViolationException("Cart is empty");
         }
-        List<Address> allAddress = addressService.findAddressByUserId(userId);
-        Address address = allAddress.stream()
-            .filter(a -> a.getId().equals(addressId))
-            .findFirst()
-            .orElseThrow(() -> new NotFoundException("Address not found"));
+        Address address = addressService.findAddressForUser(addressId, userId);
         UUID orderId = UUID.randomUUID();
         OrderTotalItems totalItems = productService.checkoutCart(cart.getItems(), orderId);
 
-        String shippingAddressJson;
-        try {
-            shippingAddressJson = objectMapper.writeValueAsString(address);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Error serializing shipping address", e);
-        }
-
         Instant now = Instant.now();
         Order order = new Order(orderId, userId, OrderStatus.PENDING, totalItems.getTotalAmount(),
-            cart.currency(), shippingAddressJson, totalItems.getItems(), now, now);
+            cart.currency(), address, totalItems.getItems(), now, now);
 
         repository.createOrder(order);
 
@@ -93,19 +76,19 @@ public class OrderService implements OrderUseCase {
 
     @Override
     public Page<Order> findOrdersByUserId(UUID userId, Pageable pageable) {
-        return repository.findOrdersByUserId(userId, buildSafePageable(pageable));
+        return repository.findOrdersByUserId(userId, sanitize(pageable));
     }
 
     @Override
     public Page<Order> findAllOrders(Pageable pageable) {
-        return repository.findAllOrders(buildSafePageable(pageable));
+        return repository.findAllOrders(sanitize(pageable));
     }
 
     @Override
-    public Order findOrderForUser(UUID orderId, UUID userId) {
+    public Order findOrder(UUID orderId, UUID requesterId, Role requesterRole) {
         Order order = findOrderById(orderId);
-        if (!order.getUserId().equals(userId)) {
-            throw new NotFoundException("Order not found");
+        if (requesterRole != Role.ADMIN && !order.getUserId().equals(requesterId)) {
+            throw new NotFoundException(ORDER_NOT_FOUND);
         }
         return order;
     }
@@ -113,17 +96,11 @@ public class OrderService implements OrderUseCase {
     @Override
     public Order lockOrderForUser(UUID orderId, UUID userId) {
         Order order = repository.lockOrderById(orderId)
-            .orElseThrow(() -> new NotFoundException("Order not found"));
+            .orElseThrow(() -> new NotFoundException(ORDER_NOT_FOUND));
         if (!order.getUserId().equals(userId)) {
-            throw new NotFoundException("Order not found");
+            throw new NotFoundException(ORDER_NOT_FOUND);
         }
         return order;
-    }
-
-    @Override
-    public Order findOrderById(UUID orderId) {
-        return repository.findOrderById(orderId)
-            .orElseThrow(() -> new NotFoundException("Order not found"));
     }
 
     @Override
@@ -148,6 +125,11 @@ public class OrderService implements OrderUseCase {
         changeStatus(order, OrderStatus.CANCELLED);
     }
 
+    private Order findOrderById(UUID orderId) {
+        return repository.findOrderById(orderId)
+            .orElseThrow(() -> new NotFoundException(ORDER_NOT_FOUND));
+    }
+
     private void changeStatus(Order order, OrderStatus status) {
         int updated = repository.updateStatus(order.getId(), order.getStatus(), status);
         if (updated == 0) {
@@ -158,16 +140,7 @@ public class OrderService implements OrderUseCase {
         }
     }
 
-    private Pageable buildSafePageable(Pageable pageable) {
-        Sort sort = pageable.getSort();
-        if (sort.isUnsorted()) {
-            return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-                Sort.by(Sort.Direction.DESC, "createdAt"));
-        }
-        Sort.Order order = sort.iterator().next();
-        // Para queries derivadas, el sort debe ser nombre de propiedad de la entidad (camelCase).
-        String property = SORT_FIELDS.contains(order.getProperty()) ? order.getProperty() : "createdAt";
-        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-            Sort.by(order.getDirection(), property));
+    private Pageable sanitize(Pageable pageable) {
+        return PageableSanitizer.sanitize(pageable, SORT_FIELDS, "createdAt", Sort.Direction.DESC);
     }
 }

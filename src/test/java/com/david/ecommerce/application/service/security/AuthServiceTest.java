@@ -2,10 +2,8 @@ package com.david.ecommerce.application.service.security;
 
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
+import com.david.ecommerce.domain.ports.out.security.TokenGenerator;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
-import com.david.ecommerce.infrastructure.controller.users.request.LoginRequest;
-import com.david.ecommerce.infrastructure.controller.users.request.RegisterRequest;
-import com.david.ecommerce.infrastructure.controller.users.response.AuthResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,7 +16,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.never;
@@ -35,7 +32,7 @@ class AuthServiceTest {
     private PasswordEncoder passwordEncoder;
 
     @Mock
-    private JwtService jwtService;
+    private TokenGenerator tokenGenerator;
 
     @Mock
     private CartUseCase cartService;
@@ -45,44 +42,36 @@ class AuthServiceTest {
 
     @Test
     void register_ok() {
-        RegisterRequest request = new RegisterRequest(
-            "email@email.com",
-            "password",
-            "Nombre",
-            "Apellido"
-        );
+        String email = "email@email.com";
+        String password = "password";
 
-        when(userRepository.findUserByEmail(request.email))
+        when(userRepository.findUserByEmail(email))
             .thenReturn(Optional.empty());
 
-        when(passwordEncoder.encode(request.password))
+        when(passwordEncoder.encode(password))
             .thenReturn("encoded");
 
-        assertDoesNotThrow(() -> service.register(request));
+        assertDoesNotThrow(() -> service.register(email, password, "Nombre", "Apellido"));
 
-        verify(userRepository).findUserByEmail(request.email);
-        verify(passwordEncoder).encode(request.password);
+        verify(userRepository).findUserByEmail(email);
+        verify(passwordEncoder).encode(password);
         verify(userRepository).createUser(any(Users.class));
         verify(cartService).createCart(any(UUID.class));
     }
 
     @Test
     void register_emailExists_error() {
-        RegisterRequest request = new RegisterRequest(
-            "email@email.com",
-            "password",
-            "Nombre",
-            "Apellido"
-        );
+        String email = "email@email.com";
+        String password = "password";
 
         Users user = new Users();
 
-        when(userRepository.findUserByEmail(request.email))
+        when(userRepository.findUserByEmail(email))
             .thenReturn(Optional.of(user));
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
-            () -> service.register(request)
+            () -> service.register(email, password, "Nombre", "Apellido")
         );
 
         assertEquals(
@@ -90,60 +79,55 @@ class AuthServiceTest {
             exception.getMessage()
         );
 
-        verify(userRepository).findUserByEmail(request.email);
+        verify(userRepository).findUserByEmail(email);
         verify(userRepository, never()).createUser(any());
         verify(cartService, never()).createCart(any());
     }
 
     @Test
     void login_ok() {
-        LoginRequest request = new LoginRequest(
-            "email@email.com",
-            "password"
-        );
+        String email = "email@email.com";
+        String password = "password";
 
         Users user = new Users();
-        user.setEmail(request.email);
+        user.setEmail(email);
         user.setPasswordHash("encoded");
         user.setActive(true);
 
-        when(userRepository.findUserByEmail(request.email))
+        when(userRepository.findUserByEmail(email))
             .thenReturn(Optional.of(user));
 
         when(passwordEncoder.matches(
-            request.password,
+            password,
             user.getPasswordHash()
         )).thenReturn(true);
 
-        when(jwtService.generateToken(user))
+        when(tokenGenerator.generateToken(user))
             .thenReturn("jwt-token");
 
-        AuthResponse result = service.login(request);
+        String token = service.login(email, password);
 
-        assertNotNull(result);
-        assertEquals("jwt-token", result.getAccessToken());
+        assertEquals("jwt-token", token);
 
-        verify(userRepository).findUserByEmail(request.email);
+        verify(userRepository).findUserByEmail(email);
         verify(passwordEncoder).matches(
-            request.password,
+            password,
             user.getPasswordHash()
         );
-        verify(jwtService).generateToken(user);
+        verify(tokenGenerator).generateToken(user);
     }
 
     @Test
     void login_userNotFound_error() {
-        LoginRequest request = new LoginRequest(
-            "email@email.com",
-            "password"
-        );
+        String email = "email@email.com";
+        String password = "password";
 
-        when(userRepository.findUserByEmail(request.email))
+        when(userRepository.findUserByEmail(email))
             .thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
-            () -> service.login(request)
+            () -> service.login(email, password)
         );
 
         assertEquals(
@@ -151,49 +135,48 @@ class AuthServiceTest {
             exception.getMessage()
         );
 
-        verify(userRepository).findUserByEmail(request.email);
-        verify(jwtService, never()).generateToken(any());
+        verify(userRepository).findUserByEmail(email);
+        verify(tokenGenerator, never()).generateToken(any());
     }
 
     @Test
     void login_inactiveUser_error() {
-        LoginRequest request = new LoginRequest("email@email.com", "password");
+        String email = "email@email.com";
+        String password = "password";
 
         Users user = new Users();
-        user.setEmail(request.email);
+        user.setEmail(email);
         user.setPasswordHash("encoded");
         user.setActive(false);
 
-        when(userRepository.findUserByEmail(request.email)).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail(email)).thenReturn(Optional.of(user));
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> service.login(request));
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> service.login(email, password));
 
         assertEquals("Invalid credentials", exception.getMessage());
-        verify(jwtService, never()).generateToken(any());
+        verify(tokenGenerator, never()).generateToken(any());
     }
 
     @Test
     void login_badPassword_error() {
-        LoginRequest request = new LoginRequest(
-            "email@email.com",
-            "password"
-        );
+        String email = "email@email.com";
+        String password = "password";
 
         Users user = new Users();
         user.setPasswordHash("encoded");
         user.setActive(true);
 
-        when(userRepository.findUserByEmail(request.email))
+        when(userRepository.findUserByEmail(email))
             .thenReturn(Optional.of(user));
 
         when(passwordEncoder.matches(
-            request.password,
+            password,
             user.getPasswordHash()
         )).thenReturn(false);
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
-            () -> service.login(request)
+            () -> service.login(email, password)
         );
 
         assertEquals(
@@ -201,11 +184,11 @@ class AuthServiceTest {
             exception.getMessage()
         );
 
-        verify(userRepository).findUserByEmail(request.email);
+        verify(userRepository).findUserByEmail(email);
         verify(passwordEncoder).matches(
-            request.password,
+            password,
             user.getPasswordHash()
         );
-        verify(jwtService, never()).generateToken(any());
+        verify(tokenGenerator, never()).generateToken(any());
     }
 }

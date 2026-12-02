@@ -9,17 +9,17 @@ import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.order.Order;
 import com.david.ecommerce.domain.model.order.OrderItem;
 import com.david.ecommerce.domain.model.order.OrderStatus;
+import com.david.ecommerce.domain.model.order.OrderTotalItems;
+import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.ports.in.address.AddressUseCase;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.order.OrderRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -33,10 +33,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.never;
@@ -57,9 +55,6 @@ class OrderServiceTest {
 
     @Mock
     private ProductUseCase productService;
-
-    @Spy
-    private ObjectMapper objectMapper = new ObjectMapper();
 
     @InjectMocks
     private OrderService service;
@@ -92,7 +87,7 @@ class OrderServiceTest {
         OrderTotalItems totalItems = new OrderTotalItems(2000L, List.of(orderItem));
 
         when(cartService.getCartByUserId(userId)).thenReturn(cart);
-        when(addressService.findAddressByUserId(userId)).thenReturn(List.of(address));
+        when(addressService.findAddressForUser(addressId, userId)).thenReturn(address);
         when(productService.checkoutCart(any(), any(UUID.class))).thenReturn(totalItems);
 
         Order result = service.createOrder(userId, addressId);
@@ -103,10 +98,7 @@ class OrderServiceTest {
         assertEquals(userId, result.getUserId());
         assertEquals(1, result.getItems().size());
 
-        // El snapshot debe contener la direccion, no el total ni los items
-        assertTrue(result.getShippingAddressSnapshot().contains("Calle 1"));
-        assertFalse(result.getShippingAddressSnapshot().contains("totalAmount"));
-        assertFalse(result.getShippingAddressSnapshot().contains("productName"));
+        assertEquals(address, result.getShippingAddress());
 
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(repository).createOrder(captor.capture());
@@ -139,8 +131,8 @@ class OrderServiceTest {
         UUID otherAddressId = UUID.randomUUID();
 
         when(cartService.getCartByUserId(userId)).thenReturn(cart);
-        when(addressService.findAddressByUserId(userId))
-            .thenReturn(List.of(buildAddress()));
+        when(addressService.findAddressForUser(otherAddressId, userId))
+            .thenThrow(new NotFoundException("Address not found"));
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
@@ -152,26 +144,10 @@ class OrderServiceTest {
     }
 
     @Test
-    void createOrder_userWithoutAddresses_error() {
-        Cart cart = buildCartWithItems();
-
-        when(cartService.getCartByUserId(userId)).thenReturn(cart);
-        when(addressService.findAddressByUserId(userId)).thenReturn(List.of());
-
-        NotFoundException exception = assertThrows(
-            NotFoundException.class,
-            () -> service.createOrder(userId, UUID.randomUUID())
-        );
-
-        assertEquals("Address not found", exception.getMessage());
-        verify(productService, never()).checkoutCart(any(), any());
-    }
-
-    @Test
     void findOrdersByUserId_ok() {
         Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
         Order order = new Order(UUID.randomUUID(), userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
         Page<Order> orderPage = new PageImpl<>(List.of(order), pageable, 1);
 
         when(repository.findOrdersByUserId(userId, pageable)).thenReturn(orderPage);
@@ -205,7 +181,7 @@ class OrderServiceTest {
     void findAllOrders_ok() {
         Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
         Order order = new Order(UUID.randomUUID(), userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
         Page<Order> orderPage = new PageImpl<>(List.of(order), pageable, 1);
 
         when(repository.findAllOrders(pageable)).thenReturn(orderPage);
@@ -219,14 +195,14 @@ class OrderServiceTest {
     }
 
     @Test
-    void findOrderById_ok() {
+    void findOrder_adminNotOwner_ok() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
-        Order result = service.findOrderById(orderId);
+        Order result = service.findOrder(orderId, UUID.randomUUID(), Role.ADMIN);
 
         assertNotNull(result);
         assertEquals(orderId, result.getId());
@@ -235,14 +211,14 @@ class OrderServiceTest {
     }
 
     @Test
-    void findOrderById_notFound_error() {
+    void findOrder_notFound_error() {
         UUID orderId = UUID.randomUUID();
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
-            () -> service.findOrderById(orderId)
+            () -> service.findOrder(orderId, userId, Role.ADMIN)
         );
 
         assertEquals("Order not found", exception.getMessage());
@@ -250,14 +226,14 @@ class OrderServiceTest {
     }
 
     @Test
-    void findOrderForUser_ok() {
+    void findOrder_customerOwner_ok() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
-        Order result = service.findOrderForUser(orderId, userId);
+        Order result = service.findOrder(orderId, userId, Role.CUSTOMER);
 
         assertNotNull(result);
         assertEquals(orderId, result.getId());
@@ -269,7 +245,7 @@ class OrderServiceTest {
     void lockOrderForUser_ok() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.lockOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -281,7 +257,7 @@ class OrderServiceTest {
     void lockOrderForUser_notOwner_notFound() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.lockOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -297,17 +273,17 @@ class OrderServiceTest {
     }
 
     @Test
-    void findOrderForUser_notOwner_error() {
+    void findOrder_customerNotOwner_error() {
         UUID orderId = UUID.randomUUID();
         UUID otherUser = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
-            () -> service.findOrderForUser(orderId, otherUser)
+            () -> service.findOrder(orderId, otherUser, Role.CUSTOMER)
         );
 
         assertEquals("Order not found", exception.getMessage());
@@ -318,7 +294,7 @@ class OrderServiceTest {
     void updateOrderStatus_ok() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
         when(repository.updateStatus(orderId, OrderStatus.PENDING, OrderStatus.PAID)).thenReturn(1);
@@ -336,7 +312,7 @@ class OrderServiceTest {
         List<OrderItem> items = List.of(
             new OrderItem(UUID.randomUUID(), orderId, UUID.randomUUID(), "A", 1000L, 2, 2000L));
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", items, Instant.now(), Instant.now());
+            2000L, "EUR", null, items, Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
         when(repository.updateStatus(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED)).thenReturn(1);
@@ -350,7 +326,7 @@ class OrderServiceTest {
     void updateOrderStatus_changedConcurrently_conflictAndNoStockRestored() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
         when(repository.updateStatus(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED)).thenReturn(0);
@@ -365,7 +341,7 @@ class OrderServiceTest {
     void updateOrderStatus_invalidTransition_error() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PENDING,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -399,7 +375,7 @@ class OrderServiceTest {
     void updateOrderStatus_paidToCancelled_rejectedWithoutRefund() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PAID,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -414,7 +390,7 @@ class OrderServiceTest {
         List<OrderItem> items = List.of(
             new OrderItem(UUID.randomUUID(), orderId, UUID.randomUUID(), "A", 1000L, 2, 2000L));
         Order order = new Order(orderId, userId, OrderStatus.PAID,
-            2000L, "EUR", "{}", items, Instant.now(), Instant.now());
+            2000L, "EUR", null, items, Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
         when(repository.updateStatus(orderId, OrderStatus.PAID, OrderStatus.CANCELLED)).thenReturn(1);
@@ -428,7 +404,7 @@ class OrderServiceTest {
     void cancelPaidOrder_notPaid_error() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.SHIPPED,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
 
@@ -443,7 +419,7 @@ class OrderServiceTest {
     void cancelPaidOrder_changedConcurrently_conflict() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order(orderId, userId, OrderStatus.PAID,
-            2000L, "EUR", "{}", List.of(), Instant.now(), Instant.now());
+            2000L, "EUR", null, List.of(), Instant.now(), Instant.now());
 
         when(repository.findOrderById(orderId)).thenReturn(Optional.of(order));
         when(repository.updateStatus(orderId, OrderStatus.PAID, OrderStatus.CANCELLED)).thenReturn(0);

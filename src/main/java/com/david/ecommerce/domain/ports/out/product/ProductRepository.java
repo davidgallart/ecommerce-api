@@ -11,7 +11,6 @@ import java.util.UUID;
 public interface ProductRepository {
     List<Product> getAllProducts();
 
-    List<Product> getProductsOrderBy(String order, String dir);
 
     Page<Product> search(String term, Integer categoryId, Pageable pageable);
 
@@ -27,5 +26,5 @@ public interface ProductRepository {
 
     int increaseStock(UUID id, Integer quantity);
 
-    int changeStatus(UUID id, boolean status);
+    int toggleStatus(UUID id);
 }

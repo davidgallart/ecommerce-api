@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -59,11 +60,6 @@ public class ProductController {
         return ResponseEntity.ok(mapper.toResponse(service.getProductById(id)));
     }
 
-    @GetMapping("/{order}/{dir}")
-    public ResponseEntity<List<ProductResponse>> findProductOrdered(@PathVariable String order, @PathVariable String dir) {
-        return ResponseEntity.ok(mapper.toResponse(service.getProductsOrderBy(order, dir)));
-    }
-
     @GetMapping("/slug/{slug}")
     public ResponseEntity<ProductResponse> findProductBySlug(@PathVariable String slug) {
         return ResponseEntity.ok(mapper.toResponse(service.getProductBySlug(slug)));
@@ -72,7 +68,8 @@ public class ProductController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/create")
     public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody ProductRequest request) {
-        return ResponseEntity.ok(mapper.toResponse(service.createProduct(mapper.toDomain(request))));
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(mapper.toResponse(service.createProduct(mapper.toDomain(request))));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")

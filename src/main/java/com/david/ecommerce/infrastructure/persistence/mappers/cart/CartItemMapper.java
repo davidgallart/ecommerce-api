@@ -2,7 +2,6 @@ package com.david.ecommerce.infrastructure.persistence.mappers.cart;
 
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.money.Money;
-import com.david.ecommerce.infrastructure.controller.cart.request.CartItemIDsRequest;
 import com.david.ecommerce.infrastructure.controller.cart.request.CartItemRequest;
 import com.david.ecommerce.infrastructure.controller.cart.response.CartItemResponse;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.cart.CartItemEntity;
@@ -18,8 +17,6 @@ public interface CartItemMapper {
     CartItem toDomain(CartItemEntity entity);
 
     CartItem toDomain(CartItemRequest request);
-
-    CartItem toDomain(CartItemIDsRequest request);
 
     @Mapping(target = "unitPrice", expression = "java(Money.toMajorUnits(item.getUnitPrice(), item.getCurrency()))")
     @Mapping(target = "itemTotal", expression = "java(Money.toMajorUnits(item.lineTotal(), item.getCurrency()))")

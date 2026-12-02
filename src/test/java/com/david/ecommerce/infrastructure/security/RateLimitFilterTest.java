@@ -1,7 +1,6 @@
-package com.david.ecommerce.infrastructure.config;
+package com.david.ecommerce.infrastructure.security;
 
 import com.david.ecommerce.domain.model.users.Role;
-import com.david.ecommerce.infrastructure.persistence.security.AuthenticatedUser;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

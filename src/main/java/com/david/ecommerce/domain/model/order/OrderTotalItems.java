@@ -1,4 +1,4 @@
-package com.david.ecommerce.application.service.order;
+package com.david.ecommerce.domain.model.order;
 
 import com.david.ecommerce.domain.model.order.OrderItem;
 import lombok.AllArgsConstructor;

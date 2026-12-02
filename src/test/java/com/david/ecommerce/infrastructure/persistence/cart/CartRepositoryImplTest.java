@@ -2,17 +2,16 @@ package com.david.ecommerce.infrastructure.persistence.cart;
 
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
-import com.david.ecommerce.infrastructure.persistence.jpa.entity.cart.CartEntity;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartItemMapper;
-import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,9 +27,6 @@ class CartRepositoryImplTest {
 
     @Mock
     private CartItemJpaRepository itemJpaRepository;
-
-    @Mock
-    private CartMapper mapper;
 
     @Mock
     private CartItemMapper itemMapper;
@@ -62,42 +58,6 @@ class CartRepositoryImplTest {
         assertEquals(items, result);
 
         verify(itemJpaRepository).findItems();
-    }
-
-    @Test
-    void getCartById_ok() {
-        UUID cartId = UUID.randomUUID();
-
-        CartEntity entity = new CartEntity();
-        Cart cart = new Cart();
-
-        when(cartJpaRepository.findById(cartId))
-            .thenReturn(Optional.of(entity));
-
-        when(mapper.toDomain(entity))
-            .thenReturn(cart);
-
-        Optional<Cart> result = repository.getCartById(cartId);
-
-        assertTrue(result.isPresent());
-        assertEquals(cart, result.get());
-
-        verify(cartJpaRepository).findById(cartId);
-        verify(mapper).toDomain(entity);
-    }
-
-    @Test
-    void getCartById_empty() {
-        UUID cartId = UUID.randomUUID();
-
-        when(cartJpaRepository.findById(cartId))
-            .thenReturn(Optional.empty());
-
-        Optional<Cart> result = repository.getCartById(cartId);
-
-        assertTrue(result.isEmpty());
-
-        verify(cartJpaRepository).findById(cartId);
     }
 
     @Test
@@ -153,13 +113,12 @@ class CartRepositoryImplTest {
     void createCart_ok() {
         UUID userId = UUID.randomUUID();
 
-        repository.createCart(userId);
+        UUID cartId = UUID.randomUUID();
+        Instant createdAt = Instant.now();
 
-        verify(cartJpaRepository).createCart(
-            any(UUID.class),
-            eq(userId),
-            any()
-        );
+        repository.createCart(new Cart(cartId, userId, createdAt, null));
+
+        verify(cartJpaRepository).createCart(cartId, userId, createdAt);
     }
 
     @Test

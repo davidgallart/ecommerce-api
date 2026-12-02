@@ -124,9 +124,7 @@ class CategoryRepositoryImplTest {
             category.getActive()
         )).thenReturn(1);
 
-        assertDoesNotThrow(() ->
-            repository.updateCategory(1, category)
-        );
+        assertEquals(1, repository.updateCategory(1, category));
 
         verify(jpaRepository).update(
             1,
@@ -138,7 +136,7 @@ class CategoryRepositoryImplTest {
     }
 
     @Test
-    void updateCategory_error() {
+    void updateCategory_notFound_returnsZero() {
         Category category = new Category(
             1,
             "Categoria",
@@ -155,12 +153,7 @@ class CategoryRepositoryImplTest {
             category.getActive()
         )).thenReturn(0);
 
-        RuntimeException exception = assertThrows(
-            RuntimeException.class,
-            () -> repository.updateCategory(1, category)
-        );
-
-        assertEquals("Category not found", exception.getMessage());
+        assertEquals(0, repository.updateCategory(1, category));
 
         verify(jpaRepository).update(
             1,

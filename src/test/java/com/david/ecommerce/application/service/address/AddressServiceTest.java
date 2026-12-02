@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.address;
 
+import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.ports.out.address.AddressRepository;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -109,8 +111,6 @@ class AddressServiceTest {
             true
         );
 
-        when(repository.save(address)).thenReturn(1);
-
         Address result = service.save(userId, address);
 
         assertNotNull(result);
@@ -128,30 +128,25 @@ class AddressServiceTest {
     }
 
     @Test
-    void save_Address_error() {
+    void findAddressForUser_ok() {
+        UUID addressId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        Address address = new Address();
+        address.setId(addressId);
+
+        when(repository.findAddressByIdAndUserId(addressId, userId)).thenReturn(Optional.of(address));
+
+        assertEquals(address, service.findAddressForUser(addressId, userId));
+    }
+
+    @Test
+    void findAddressForUser_notFound_error() {
+        UUID addressId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
 
-        Address address = new Address(
-            null,
-            null,
-            "Nombre",
-            "Calle",
-            "Ciudad",
-            "12345",
-            "Pais",
-            "600000000",
-            true
-        );
+        when(repository.findAddressByIdAndUserId(addressId, userId)).thenReturn(Optional.empty());
 
-        when(repository.save(address)).thenReturn(0);
-
-        Address result = service.save(userId, address);
-
-        assertNull(result);
-        assertNotNull(address.getId());
-        assertEquals(userId, address.getUserId());
-
-        verify(repository, times(1)).save(address);
+        assertThrows(NotFoundException.class, () -> service.findAddressForUser(addressId, userId));
     }
 
     @Test
