@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -35,8 +34,13 @@ public class ProductController {
 
 
     @GetMapping("/all")
-    public ResponseEntity<List<ProductResponse>> findAllProducts() {
-        return ResponseEntity.ok(mapper.toResponse(service.getAllProducts()));
+    public ResponseEntity<PageResponse<ProductResponse>> findAllProducts(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "name") String sort,
+        @RequestParam(defaultValue = "asc") String direction) {
+        Pageable pageable = PageRequests.of(page, size, sort, direction);
+        return ResponseEntity.ok(PageResponse.from(service.getAllProducts(pageable).map(mapper::toResponse)));
     }
 
     @GetMapping("/search")

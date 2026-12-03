@@ -12,8 +12,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", imports = Money.class)
 public interface ProductMapper {
-    List<Product> toDomain(List<ProductEntity> entities);
-
     @Mapping(source = "category.id", target = "categoryId")
     Product toDomain(ProductEntity entity);
 

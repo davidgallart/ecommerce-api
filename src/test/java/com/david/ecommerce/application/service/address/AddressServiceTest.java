@@ -8,6 +8,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,30 +31,16 @@ class AddressServiceTest {
     private AddressService service;
 
     @Test
-    void findAll_ok() {
-        Address address = new Address(
-            UUID.randomUUID(),
-            UUID.randomUUID(),
-            "Nombre",
-            "Calle",
-            "Ciudad",
-            "12345",
-            "Pais",
-            "600000000",
-            true
-        );
+    void findAll_ok_sortsByFullNameByDefault() {
+        Address address = new Address();
+        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "fullName"));
+        Page<Address> page = new PageImpl<>(List.of(address), sanitized, 1);
 
-        List<Address> addresses = List.of(address);
+        when(repository.findAll(sanitized)).thenReturn(page);
 
-        when(repository.findAll()).thenReturn(addresses);
+        Page<Address> result = service.findAll(PageRequest.of(0, 20));
 
-        List<Address> result = service.findAll();
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals(addresses, result);
-
-        verify(repository, times(1)).findAll();
+        assertEquals(page, result);
     }
 
     @Test

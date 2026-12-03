@@ -5,6 +5,8 @@ import com.david.ecommerce.domain.ports.out.address.AddressRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.address.AddressJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.mappers.address.AddressMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -19,8 +21,8 @@ public class AddressRepositoryImpl implements AddressRepository {
     private final AddressMapper mapper;
 
     @Override
-    public List<Address> findAll() {
-        return mapper.toDomain(repository.findAll());
+    public Page<Address> findAll(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toDomain);
     }
 
     @Override

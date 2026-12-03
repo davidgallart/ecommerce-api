@@ -12,7 +12,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,8 +28,8 @@ public class ProductRepositoryImpl implements ProductRepository {
     );
 
     @Override
-    public List<Product> getAllProducts() {
-        return mapper.toDomain(repository.findAll());
+    public Page<Product> getAllProducts(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toDomain);
     }
 
     @Override
@@ -38,8 +37,7 @@ public class ProductRepositoryImpl implements ProductRepository {
         String pattern = (term == null || term.isBlank())
             ? "%"
             : "%" + term.strip() + "%";
-        return repository.searchProducts(pattern, categoryId, toColumnSort(pageable))
-            .map(mapper::toDomain);
+        return repository.searchProducts(pattern, categoryId, toColumnSort(pageable));
     }
 
     @Override

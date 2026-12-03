@@ -10,6 +10,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.time.Instant;
 import java.util.List;
@@ -36,28 +41,22 @@ class CartRepositoryImplTest {
 
     @Test
     void getCarts_ok() {
-        List<Cart> carts = List.of(new Cart());
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("createdAt"));
+        Page<Cart> carts = new PageImpl<>(List.of(new Cart()), pageable, 1);
 
-        when(cartJpaRepository.findCarts()).thenReturn(carts);
+        when(cartJpaRepository.findCarts(pageable)).thenReturn(carts);
 
-        List<Cart> result = repository.getCarts();
-
-        assertEquals(carts, result);
-
-        verify(cartJpaRepository).findCarts();
+        assertEquals(carts, repository.getCarts(pageable));
     }
 
     @Test
-    void getItems_ok() {
+    void getItemsByCartIds_ok() {
+        List<UUID> cartIds = List.of(UUID.randomUUID(), UUID.randomUUID());
         List<CartItem> items = List.of(new CartItem());
 
-        when(itemJpaRepository.findItems()).thenReturn(items);
+        when(itemJpaRepository.findItemsByCartIds(cartIds)).thenReturn(items);
 
-        List<CartItem> result = repository.getItems();
-
-        assertEquals(items, result);
-
-        verify(itemJpaRepository).findItems();
+        assertEquals(items, repository.getItemsByCartIds(cartIds));
     }
 
     @Test

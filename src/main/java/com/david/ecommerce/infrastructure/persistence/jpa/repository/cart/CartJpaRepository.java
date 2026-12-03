@@ -2,6 +2,9 @@ package com.david.ecommerce.infrastructure.persistence.jpa.repository.cart;
 
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.cart.CartEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -9,7 +12,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,8 +21,9 @@ public interface CartJpaRepository extends JpaRepository<CartEntity, UUID> {
         """;
     String FIND_CARTS = """
          select id, user_id as userId, created_at as createdAt, updated_at as updatedAt
-         from carts order by id
+         from carts
         """;
+    String COUNT_CARTS = "select count(*) from carts";
     String FIND_CART_BY_USER = """
         Select id, user_id as userId, created_at as createdAt, updated_at as updatedAt
          from carts where user_id = :userId
@@ -29,8 +32,8 @@ public interface CartJpaRepository extends JpaRepository<CartEntity, UUID> {
     @Query(name = "Carts.findCartByUserId", nativeQuery = true)
     Optional<Cart> findByUserId(UUID userId);
 
-    @Query(name = "Carts.findCarts", nativeQuery = true)
-    List<Cart> findCarts();
+    @NativeQuery(value = FIND_CARTS, countQuery = COUNT_CARTS, sqlResultSetMapping = "Mapping.Cart")
+    Page<Cart> findCarts(Pageable pageable);
 
     @Query(value = CREATE_CART, nativeQuery = true)
     @Modifying

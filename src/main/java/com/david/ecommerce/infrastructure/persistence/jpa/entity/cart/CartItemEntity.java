@@ -8,12 +8,12 @@ import lombok.Setter;
 
 import java.util.UUID;
 
-import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository.FIND_ALL_ITEMS;
+import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository.FIND_ITEMS_BY_CART_IDS;
 import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository.FIND_ITEMS;
 import static com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartItemJpaRepository.FIND_ITEM_BY_PRODUCT_ID;
 
-@NamedNativeQuery(name = "CartItem.findAllItems",
-    query = FIND_ALL_ITEMS,
+@NamedNativeQuery(name = "CartItem.findItemsByCartIds",
+    query = FIND_ITEMS_BY_CART_IDS,
     resultSetMapping = "Mapping.CartItem")
 
 @NamedNativeQuery(name = "CartItem.findItems",

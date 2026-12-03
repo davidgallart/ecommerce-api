@@ -12,6 +12,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.time.Instant;
 import java.util.List;
@@ -37,27 +42,28 @@ class UsersServiceTest {
     private UsersService service;
 
     @Test
-    void findAllUsers_ok() {
-        Users user = new Users(
-            UUID.randomUUID(),
-            "email@email.com",
-            "password",
-            Role.CUSTOMER,
-            "Nombre",
-            "Apellido",
-            Instant.now(),
-            true
-        );
+    void findAllUsers_ok_sortsByCreatedAtDescByDefault() {
+        Users user = new Users();
+        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<Users> page = new PageImpl<>(List.of(user), sanitized, 1);
 
-        when(repository.findAllUsers()).thenReturn(List.of(user));
+        when(repository.findAllUsers(sanitized)).thenReturn(page);
 
-        List<Users> result = service.findAllUsers();
+        Page<Users> result = service.findAllUsers(PageRequest.of(0, 20));
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals(user, result.getFirst());
+        assertEquals(page, result);
+    }
 
-        verify(repository).findAllUsers();
+    @Test
+    void findAllUsers_invalidSortField_fallsBackToCreatedAt() {
+        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "createdAt"));
+        Page<Users> page = new PageImpl<>(List.of(), sanitized, 0);
+
+        when(repository.findAllUsers(sanitized)).thenReturn(page);
+
+        Page<Users> result = service.findAllUsers(PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "passwordHash")));
+
+        assertEquals(page, result);
     }
 
     @Test

@@ -10,6 +10,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.time.Instant;
 import java.util.List;
@@ -36,18 +41,17 @@ class UsersRepositoryImplTest {
 
     @Test
     void findAllUsers_ok() {
-        List<UsersEntity> entities = List.of(new UsersEntity());
-        List<Users> users = List.of(new Users());
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("createdAt"));
+        UsersEntity entity = new UsersEntity();
+        Users user = new Users();
 
-        when(jpaRepository.findAll()).thenReturn(entities);
-        when(mapper.toDomain(entities)).thenReturn(users);
+        when(jpaRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(entity), pageable, 1));
+        when(mapper.toDomain(entity)).thenReturn(user);
 
-        List<Users> result = repository.findAllUsers();
+        Page<Users> result = repository.findAllUsers(pageable);
 
-        assertEquals(users, result);
-
-        verify(jpaRepository).findAll();
-        verify(mapper).toDomain(entities);
+        assertEquals(List.of(user), result.getContent());
+        assertEquals(1, result.getTotalElements());
     }
 
     @Test

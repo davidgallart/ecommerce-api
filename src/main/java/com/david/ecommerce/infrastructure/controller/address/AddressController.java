@@ -2,12 +2,15 @@ package com.david.ecommerce.infrastructure.controller.address;
 
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.ports.in.address.AddressUseCase;
+import com.david.ecommerce.infrastructure.controller.PageRequests;
 import com.david.ecommerce.infrastructure.controller.address.request.AddressRequest;
 import com.david.ecommerce.infrastructure.controller.address.response.AddressResponse;
+import com.david.ecommerce.infrastructure.controller.response.PageResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.address.AddressMapper;
 import com.david.ecommerce.infrastructure.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -33,9 +37,13 @@ public class AddressController {
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/all")
-    public ResponseEntity<List<AddressResponse>> findAllAddress() {
-
-        return ResponseEntity.ok(mapper.toResponse(service.findAll()));
+    public ResponseEntity<PageResponse<AddressResponse>> findAllAddress(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "fullName") String sort,
+        @RequestParam(defaultValue = "asc") String direction) {
+        Pageable pageable = PageRequests.of(page, size, sort, direction);
+        return ResponseEntity.ok(PageResponse.from(service.findAll(pageable).map(mapper::toResponse)));
     }
 
     @GetMapping

@@ -5,12 +5,14 @@ import com.david.ecommerce.infrastructure.controller.address.request.AddressRequ
 import com.david.ecommerce.infrastructure.controller.address.response.AddressResponse;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.address.AddressEntity;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface AddressMapper {
 
+    @Mapping(source = "user.id", target = "userId")
     Address toDomain(AddressEntity entity);
 
     List<Address> toDomain(List<AddressEntity> entities);

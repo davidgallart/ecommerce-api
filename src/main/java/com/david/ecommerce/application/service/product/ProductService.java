@@ -31,14 +31,13 @@ public class ProductService implements ProductUseCase {
     private final ProductRepository repository;
 
     @Override
-    public List<Product> getAllProducts() {
-        return repository.getAllProducts();
+    public Page<Product> getAllProducts(Pageable pageable) {
+        return repository.getAllProducts(sanitize(pageable));
     }
 
     @Override
     public Page<Product> searchProducts(String term, Integer categoryId, Pageable pageable) {
-        return repository.search(term, categoryId,
-            PageableSanitizer.sanitize(pageable, SORT_FIELDS, "name", Sort.Direction.ASC));
+        return repository.search(term, categoryId, sanitize(pageable));
     }
 
     @Override
@@ -126,5 +125,9 @@ public class ProductService implements ProductUseCase {
         } else if (item.getQuantity() > product.getStock()) {
             throw new BusinessRuleViolationException(OUT_OF_STOCK);
         }
+    }
+
+    private Pageable sanitize(Pageable pageable) {
+        return PageableSanitizer.sanitize(pageable, SORT_FIELDS, "name", Sort.Direction.ASC);
     }
 }

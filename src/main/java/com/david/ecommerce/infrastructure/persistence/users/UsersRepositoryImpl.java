@@ -5,9 +5,10 @@ import com.david.ecommerce.domain.ports.out.users.UsersRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.mappers.users.UsersMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,8 +20,8 @@ public class UsersRepositoryImpl implements UsersRepository {
     private final UsersMapper mapper;
 
     @Override
-    public List<Users> findAllUsers() {
-        return mapper.toDomain(repository.findAll());
+    public Page<Users> findAllUsers(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toDomain);
     }
 
     @Override
