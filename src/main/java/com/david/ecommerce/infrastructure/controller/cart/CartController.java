@@ -2,14 +2,17 @@ package com.david.ecommerce.infrastructure.controller.cart;
 
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
+import com.david.ecommerce.infrastructure.controller.PageRequests;
 import com.david.ecommerce.infrastructure.controller.cart.request.CartItemRequest;
 import com.david.ecommerce.infrastructure.controller.cart.response.CartItemResponse;
 import com.david.ecommerce.infrastructure.controller.cart.response.CartResponse;
+import com.david.ecommerce.infrastructure.controller.response.PageResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartItemMapper;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartMapper;
 import com.david.ecommerce.infrastructure.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,9 +24,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -36,8 +39,13 @@ public class CartController {
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/all")
-    public ResponseEntity<List<CartResponse>> findAllCarts() {
-        return ResponseEntity.ok(service.getAllCart().stream().map(this::toResponse).toList());
+    public ResponseEntity<PageResponse<CartResponse>> findAllCarts(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "createdAt") String sort,
+        @RequestParam(defaultValue = "desc") String direction) {
+        Pageable pageable = PageRequests.of(page, size, sort, direction);
+        return ResponseEntity.ok(PageResponse.from(service.getAllCart(pageable).map(this::toResponse)));
     }
 
     @GetMapping("/items")

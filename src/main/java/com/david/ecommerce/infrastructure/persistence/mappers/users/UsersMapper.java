@@ -11,8 +11,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface UsersMapper {
-    List<Users> toDomain(List<UsersEntity> entities);
-
     Users toDomain(UsersEntity entities);
 
     Users toDomain(UpdateProfileRequest request);

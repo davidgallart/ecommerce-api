@@ -2,15 +2,17 @@ package com.david.ecommerce.domain.ports.out.cart;
 
 import com.david.ecommerce.domain.model.cart.Cart;
 import com.david.ecommerce.domain.model.cart.CartItem;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface CartRepository {
-    List<Cart> getCarts();
+    Page<Cart> getCarts(Pageable pageable);
 
-    List<CartItem> getItems();
+    List<CartItem> getItemsByCartIds(List<UUID> cartIds);
 
 
     Optional<Cart> getCartByUserId(UUID userId);

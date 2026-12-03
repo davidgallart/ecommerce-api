@@ -1,26 +1,33 @@
 package com.david.ecommerce.application.service.address;
 
+import com.david.ecommerce.application.service.PageableSanitizer;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.ports.in.address.AddressUseCase;
 import com.david.ecommerce.domain.ports.out.address.AddressRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class AddressService implements AddressUseCase {
     private static final String ADDRESS_NOT_FOUND = "Address not found";
+    private static final Set<String> SORT_FIELDS = Set.of("fullName", "city", "country", "postalCode");
 
     private final AddressRepository repository;
 
     @Override
-    public List<Address> findAll() {
-        return repository.findAll();
+    public Page<Address> findAll(Pageable pageable) {
+        return repository.findAll(
+            PageableSanitizer.sanitize(pageable, SORT_FIELDS, "fullName", Sort.Direction.ASC));
     }
 
     @Override

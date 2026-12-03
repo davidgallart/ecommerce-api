@@ -12,6 +12,11 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.time.Instant;
 import java.util.List;
@@ -21,6 +26,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -36,38 +42,35 @@ class CartServiceTest {
     private CartService service;
 
     @Test
-    void getAllCart_ok() {
+    void getAllCart_ok_loadsItemsOnlyForCartsInPage() {
         UUID cartId = UUID.randomUUID();
         UUID cartId2 = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
 
         Cart cart = new Cart(cartId, userId, Instant.now(), Instant.now());
         Cart cart2 = new Cart(cartId2, userId, Instant.now(), Instant.now());
+        CartItem item = new CartItem(cartId, UUID.randomUUID(), 2, 1000L, "EUR");
 
-        CartItem item = new CartItem(
-            cartId,
-            UUID.randomUUID(),
-            2,
-            1000L,
-            "EUR"
-        );
+        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "createdAt"));
+        when(repository.getCarts(sanitized)).thenReturn(new PageImpl<>(List.of(cart, cart2), sanitized, 2));
+        when(repository.getItemsByCartIds(List.of(cartId, cartId2))).thenReturn(List.of(item));
 
-        when(repository.getCarts()).thenReturn(List.of(cart, cart2));
-        when(repository.getItems()).thenReturn(List.of(item));
+        Page<Cart> result = service.getAllCart(PageRequest.of(0, 20));
 
-        List<Cart> result = service.getAllCart();
+        assertEquals(2, result.getContent().size());
+        assertEquals(List.of(item), result.getContent().get(0).getItems());
+        assertEquals(List.of(), result.getContent().get(1).getItems());
+    }
 
-        assertNotNull(result);
-        assertEquals(2, result.size());
+    @Test
+    void getAllCart_emptyPage_doesNotQueryItems() {
+        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "createdAt"));
+        when(repository.getCarts(sanitized)).thenReturn(new PageImpl<>(List.of(), sanitized, 0));
 
-        assertEquals(1, result.get(0).getItems().size());
-        assertEquals(item, result.get(0).getItems().get(0));
+        Page<Cart> result = service.getAllCart(PageRequest.of(0, 20));
 
-        assertNotNull(result.get(1).getItems());
-        assertEquals(0, result.get(1).getItems().size());
-
-        verify(repository, times(1)).getCarts();
-        verify(repository, times(1)).getItems();
+        assertTrue(result.isEmpty());
+        verify(repository, never()).getItemsByCartIds(any());
     }
 
     @Test

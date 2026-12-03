@@ -7,6 +7,8 @@ import com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartIt
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.cart.CartJpaRepository;
 import com.david.ecommerce.infrastructure.persistence.mappers.cart.CartItemMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -22,13 +24,13 @@ public class CartRepositoryImpl implements CartRepository {
     private final CartItemMapper itemMapper;
 
     @Override
-    public List<Cart> getCarts() {
-        return cartJpaRepository.findCarts();
+    public Page<Cart> getCarts(Pageable pageable) {
+        return cartJpaRepository.findCarts(pageable);
     }
 
     @Override
-    public List<CartItem> getItems() {
-        return itemJpaRepository.findItems();
+    public List<CartItem> getItemsByCartIds(List<UUID> cartIds) {
+        return itemJpaRepository.findItemsByCartIds(cartIds);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.cart;
 
+import com.david.ecommerce.application.service.PageableSanitizer;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
@@ -9,12 +10,16 @@ import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.domain.ports.out.cart.CartRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -23,21 +28,24 @@ import java.util.stream.Collectors;
 public class CartService implements CartUseCase {
     private static final String CART_ITEM_NOT_FOUND = "Cart item not found";
     private static final String OUT_OF_STOCK = "The stock of this product demanded is not currently available";
+    private static final Set<String> SORT_FIELDS = Set.of("createdAt", "updatedAt");
+
     private final CartRepository repository;
     private final ProductUseCase productService;
 
     @Override
-    public List<Cart> getAllCart() {
-        List<Cart> carts = repository.getCarts();
-        List<CartItem> items = repository.getItems();
+    public Page<Cart> getAllCart(Pageable pageable) {
+        Page<Cart> carts = repository.getCarts(
+            PageableSanitizer.sanitize(pageable, SORT_FIELDS, "createdAt", Sort.Direction.DESC));
+        if (carts.isEmpty()) {
+            return carts;
+        }
 
-        Map<UUID, List<CartItem>> itemsByCartId = items.stream()
+        List<UUID> cartIds = carts.getContent().stream().map(Cart::getId).toList();
+        Map<UUID, List<CartItem>> itemsByCartId = repository.getItemsByCartIds(cartIds).stream()
             .collect(Collectors.groupingBy(CartItem::getCartId));
 
-        carts.forEach(cart -> {
-            List<CartItem> cartItems = itemsByCartId.getOrDefault(cart.getId(), List.of());
-            cart.setItems(cartItems);
-        });
+        carts.forEach(cart -> cart.setItems(itemsByCartId.getOrDefault(cart.getId(), List.of())));
         return carts;
     }
 

@@ -38,10 +38,11 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
          left join products p on  p.id = ci.product_id
          where cart_id = :cartId
         """;
-    String FIND_ALL_ITEMS = """
+    String FIND_ITEMS_BY_CART_IDS = """
          select ci.cart_id as cartId, ci.product_id as productId, ci.quantity, p.price as unitPrice, p.currency as currency
          from cart_items ci
          left join products p on p.id = ci.product_id
+         where ci.cart_id in (:cartIds)
         """;
     String FIND_ITEM_BY_PRODUCT_ID = """
         select ci.cart_id as cartId, ci.product_id as productId, ci.quantity, p.price as unitPrice, p.currency as currency
@@ -71,8 +72,8 @@ public interface CartItemJpaRepository extends JpaRepository<CartItemEntity, UUI
     int createItem(@Param("cartId") UUID cartId, @Param("productId") UUID productId,
                    @Param("quantity") Integer quantity);
 
-    @Query(name = "CartItem.findAllItems", nativeQuery = true)
-    List<CartItem> findItems();
+    @Query(name = "CartItem.findItemsByCartIds", nativeQuery = true)
+    List<CartItem> findItemsByCartIds(@Param("cartIds") List<UUID> cartIds);
 
     @Query(name = "CartItem.findItems", nativeQuery = true)
     List<CartItem> findItemsByCartId(@Param("cartId") UUID cartId);

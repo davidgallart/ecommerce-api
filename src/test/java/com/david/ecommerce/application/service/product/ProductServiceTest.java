@@ -44,31 +44,28 @@ class ProductServiceTest {
     private ProductService service;
 
     @Test
-    void getAllProducts_ok() {
-        Product product = new Product(
-            UUID.randomUUID(),
-            "Producto",
-            "producto",
-            "Descripcion",
-            1000L,
-            "EUR",
-            10,
-            "SKU001",
-            true,
-            1,
-            Instant.now(),
-            Instant.now()
-        );
+    void getAllProducts_ok_sortsByNameByDefault() {
+        Product product = new Product();
+        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "name"));
+        Page<Product> page = new PageImpl<>(List.of(product), sanitized, 1);
 
-        when(repository.getAllProducts()).thenReturn(List.of(product));
+        when(repository.getAllProducts(sanitized)).thenReturn(page);
 
-        List<Product> result = service.getAllProducts();
+        Page<Product> result = service.getAllProducts(PageRequest.of(0, 20));
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals(product, result.get(0));
+        assertEquals(page, result);
+    }
 
-        verify(repository).getAllProducts();
+    @Test
+    void getAllProducts_invalidSortField_fallsBackToName() {
+        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "name"));
+        Page<Product> page = new PageImpl<>(List.of(), sanitized, 0);
+
+        when(repository.getAllProducts(sanitized)).thenReturn(page);
+
+        Page<Product> result = service.getAllProducts(PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "sku")));
+
+        assertEquals(page, result);
     }
 
     @Test

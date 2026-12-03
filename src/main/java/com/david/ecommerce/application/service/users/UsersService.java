@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.users;
 
+import com.david.ecommerce.application.service.PageableSanitizer;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.ConflictException;
 import com.david.ecommerce.domain.exceptions.InvalidInputException;
@@ -8,21 +9,27 @@ import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.users.UsersUseCase;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class UsersService implements UsersUseCase {
+    private static final Set<String> SORT_FIELDS = Set.of("email", "firstName", "lastName", "createdAt");
+
     private final UsersRepository repository;
 
     @Override
-    public List<Users> findAllUsers() {
-        return repository.findAllUsers();
+    public Page<Users> findAllUsers(Pageable pageable) {
+        return repository.findAllUsers(
+            PageableSanitizer.sanitize(pageable, SORT_FIELDS, "createdAt", Sort.Direction.DESC));
     }
 
     @Override

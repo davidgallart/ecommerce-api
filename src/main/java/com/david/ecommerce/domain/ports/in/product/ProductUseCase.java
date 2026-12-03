@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ProductUseCase {
-    List<Product> getAllProducts();
+    Page<Product> getAllProducts(Pageable pageable);
 
 
     Page<Product> searchProducts(String term, Integer categoryId, Pageable pageable);
