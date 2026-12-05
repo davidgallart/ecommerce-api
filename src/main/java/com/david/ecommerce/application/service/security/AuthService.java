@@ -35,11 +35,25 @@ public class AuthService implements AuthUseCase {
             throw new ConflictException("Email already in use");
         }
 
+        createUser(email, rawPassword, Role.CUSTOMER, firstName, lastName);
+    }
+
+    @Override
+    @Transactional
+    public void createUserIfMissing(String email, String rawPassword, Role role, String firstName, String lastName) {
+        if (userRepository.findUserByEmail(email).isPresent()) {
+            return;
+        }
+
+        createUser(email, rawPassword, role, firstName, lastName);
+    }
+
+    private void createUser(String email, String rawPassword, Role role, String firstName, String lastName) {
         Users user = new Users(
             UUID.randomUUID(),
             email,
             passwordEncoder.encode(rawPassword),
-            Role.CUSTOMER,
+            role,
             firstName,
             lastName,
             Instant.now(),
