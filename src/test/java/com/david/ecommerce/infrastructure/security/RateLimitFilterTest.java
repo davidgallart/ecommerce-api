@@ -102,6 +102,15 @@ class RateLimitFilterTest {
     }
 
     @Test
+    void actuatorEndpoints_areNeverLimited() throws Exception {
+        RateLimitFilter filter = filter(true);
+
+        for (int i = 0; i < 10; i++) {
+            assertEquals(200, call(filter, "GET", "/actuator/health", "1.1.1.1").getStatus());
+        }
+    }
+
+    @Test
     void disabled_neverBlocks() throws Exception {
         RateLimitFilter filter = filter(false);
 

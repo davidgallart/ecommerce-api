@@ -38,7 +38,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !properties.enabled();
+        return !properties.enabled() || request.getRequestURI().startsWith("/actuator/");
     }
 
     @Override
