@@ -1,11 +1,13 @@
 package com.david.ecommerce.application.service.security;
 
+import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.domain.ports.out.security.TokenGenerator;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -57,6 +59,34 @@ class AuthServiceTest {
         verify(passwordEncoder).encode(password);
         verify(userRepository).createUser(any(Users.class));
         verify(cartService).createCart(any(UUID.class));
+    }
+
+    @Test
+    void createUserIfMissing_newEmail_createsUserWithRoleAndCart() {
+        String email = "admin@email.com";
+
+        when(userRepository.findUserByEmail(email)).thenReturn(Optional.empty());
+        when(passwordEncoder.encode("password")).thenReturn("encoded");
+
+        service.createUserIfMissing(email, "password", Role.ADMIN, "Admin", "Admin");
+
+        ArgumentCaptor<Users> captor = ArgumentCaptor.forClass(Users.class);
+        verify(userRepository).createUser(captor.capture());
+        assertEquals(Role.ADMIN, captor.getValue().getRole());
+        assertEquals("encoded", captor.getValue().getPasswordHash());
+        verify(cartService).createCart(captor.getValue().getId());
+    }
+
+    @Test
+    void createUserIfMissing_existingEmail_doesNothing() {
+        String email = "admin@email.com";
+
+        when(userRepository.findUserByEmail(email)).thenReturn(Optional.of(new Users()));
+
+        service.createUserIfMissing(email, "password", Role.ADMIN, "Admin", "Admin");
+
+        verify(userRepository, never()).createUser(any(Users.class));
+        verify(cartService, never()).createCart(any(UUID.class));
     }
 
     @Test
