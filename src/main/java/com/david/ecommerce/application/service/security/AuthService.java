@@ -73,7 +73,6 @@ public class AuthService implements AuthUseCase {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public String login(String email, String rawPassword) {
 
         Users user = userRepository.findUserByEmail(email)

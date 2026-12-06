@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 
 import java.util.UUID;
 
@@ -133,6 +134,13 @@ class EcommerceExceptionHandlerTest {
             .andExpect(content().string(not(containsString("secret detail"))));
     }
 
+    @Test
+    void clientDisconnected_isNotReportedAsError() throws Exception {
+        mockMvc.perform(get("/test/disconnected"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(""));
+    }
+
     record TestBody(@NotBlank String name, @Min(1) int quantity) {
     }
 
@@ -185,6 +193,11 @@ class EcommerceExceptionHandlerTest {
         @GetMapping("/test/unexpected")
         void unexpected() {
             throw new IllegalStateException("secret detail");
+        }
+
+        @GetMapping("/test/disconnected")
+        void disconnected() throws AsyncRequestNotUsableException {
+            throw new AsyncRequestNotUsableException("Broken pipe");
         }
     }
 }
