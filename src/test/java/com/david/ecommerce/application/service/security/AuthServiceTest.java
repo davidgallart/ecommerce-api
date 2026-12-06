@@ -19,6 +19,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -59,6 +60,13 @@ class AuthServiceTest {
         verify(passwordEncoder).encode(password);
         verify(userRepository).createUser(any(Users.class));
         verify(cartService).createCart(any(UUID.class));
+    }
+
+    @Test
+    void adminExists_checksAdminRole() {
+        when(userRepository.existsByRole(Role.ADMIN)).thenReturn(true);
+
+        assertTrue(service.adminExists());
     }
 
     @Test

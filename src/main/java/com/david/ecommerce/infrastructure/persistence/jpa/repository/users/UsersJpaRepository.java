@@ -1,5 +1,6 @@
 package com.david.ecommerce.infrastructure.persistence.jpa.repository.users;
 
+import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.users.UsersEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -29,6 +30,8 @@ public interface UsersJpaRepository extends JpaRepository<UsersEntity, UUID> {
         """;
 
     Optional<UsersEntity> findByEmail(String email);
+
+    boolean existsByRole(Role role);
 
     Optional<UsersEntity> findByIdAndActiveTrue(UUID id);
 
