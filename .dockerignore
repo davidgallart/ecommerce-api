@@ -11,5 +11,5 @@ monitoring/
 *.md
 Dockerfile
 .dockerignore
-docker-compose*.yml
+docker-compose*.yaml
 mvnw.cmd
