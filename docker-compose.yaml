@@ -28,6 +28,10 @@ services:
 
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
+      LOG_LEVEL_SQL: INFO
+      LOG_LEVEL_SQL_PARAMS: INFO
+      LOG_LEVEL_WEB: INFO
+      LOG_LEVEL_SECURITY: INFO
 
     ports:
       - "8080:8080"
@@ -46,6 +50,11 @@ services:
   prometheus:
     image: prom/prometheus:v3.5.0
     restart: unless-stopped
+
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-remote-write-receiver
 
     configs:
       - source: prometheus_config
@@ -77,6 +86,27 @@ services:
 
     depends_on:
       - prometheus
+
+  k6:
+    image: grafana/k6:1.0.0
+    profiles: [k6]
+
+    environment:
+      BASE_URL: http://app:8080
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(95),p(99),avg
+
+    volumes:
+      - ./k6:/scripts:ro
+
+    entrypoint: ["k6", "run", "-o", "experimental-prometheus-rw", "/scripts/flow.js"]
+
+    depends_on:
+      app:
+        condition: service_healthy
+      prometheus:
+        condition: service_started
 
 configs:
   prometheus_config:
