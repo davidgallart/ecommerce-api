@@ -1,0 +1,15 @@
+target/
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+.claude
+.env
+.env.*
+monitoring/
+*.md
+Dockerfile
+.dockerignore
+docker-compose*.yml
+mvnw.cmd
