@@ -39,6 +39,12 @@ public class AuthService implements AuthUseCase {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean adminExists() {
+        return userRepository.existsByRole(Role.ADMIN);
+    }
+
+    @Override
     @Transactional
     public void createUserIfMissing(String email, String rawPassword, Role role, String firstName, String lastName) {
         if (userRepository.findUserByEmail(email).isPresent()) {

@@ -1,5 +1,6 @@
 package com.david.ecommerce.infrastructure.persistence.users;
 
+import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
 import com.david.ecommerce.infrastructure.persistence.jpa.repository.users.UsersJpaRepository;
@@ -42,6 +43,11 @@ public class UsersRepositoryImpl implements UsersRepository {
     @Override
     public Optional<Users> findUserByEmail(String email) {
         return repository.findByEmail(email).map(mapper::toDomain);
+    }
+
+    @Override
+    public boolean existsByRole(Role role) {
+        return repository.existsByRole(role);
     }
 
     @Override

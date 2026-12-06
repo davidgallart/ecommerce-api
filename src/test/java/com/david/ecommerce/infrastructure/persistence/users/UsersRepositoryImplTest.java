@@ -184,6 +184,13 @@ class UsersRepositoryImplTest {
     }
 
     @Test
+    void existsByRole_ok() {
+        when(jpaRepository.existsByRole(Role.ADMIN)).thenReturn(true);
+
+        assertTrue(repository.existsByRole(Role.ADMIN));
+    }
+
+    @Test
     void deactivateUser_ok() {
         UUID id = UUID.randomUUID();
 

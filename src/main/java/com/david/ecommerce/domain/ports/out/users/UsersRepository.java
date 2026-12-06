@@ -1,5 +1,6 @@
 package com.david.ecommerce.domain.ports.out.users;
 
+import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.model.users.Users;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,6 +18,8 @@ public interface UsersRepository {
     Optional<Users> findActiveUserById(UUID id);
 
     Optional<Users> findUserByEmail(String email);
+
+    boolean existsByRole(Role role);
 
     int updateProfile(UUID id, Users user);
 

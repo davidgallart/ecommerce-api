@@ -21,11 +21,18 @@ public class DataSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (StringUtils.hasText(properties.adminEmail()) && StringUtils.hasText(properties.adminPassword())) {
+        boolean seedAdmin = StringUtils.hasText(properties.adminEmail()) && StringUtils.hasText(properties.adminPassword());
+        boolean seedDemoUsers = properties.demoUsers() && StringUtils.hasText(properties.demoUserPassword());
+
+        if (!seedAdmin && !seedDemoUsers || authService.adminExists()) {
+            return;
+        }
+
+        if (seedAdmin) {
             authService.createUserIfMissing(properties.adminEmail(), properties.adminPassword(), Role.ADMIN, "Admin", "Admin");
         }
 
-        if (properties.demoUsers() && StringUtils.hasText(properties.demoUserPassword())) {
+        if (seedDemoUsers) {
             for (int i = 1; i <= DEMO_USERS; i++) {
                 authService.createUserIfMissing("user" + i + "@demo.local", properties.demoUserPassword(),
                     Role.CUSTOMER, "Demo", "User" + i);
