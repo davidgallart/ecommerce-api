@@ -8,6 +8,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,6 +20,7 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+@Slf4j
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Pattern PAYMENT_PATH = Pattern.compile("^/orders/[^/]+/(payments|refund)$");
@@ -48,6 +50,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
         Category category = categoryOf(request);
         String key = category + ":" + clientKey(request, category);
         Bucket bucket = buckets.get(key, k -> newBucket(limitOf(category)));
+        if (category == Category.AUTH) {
+            log.info("RATE-LIMIT-DEBUG instance={} remoteAddr={} True-Client-IP={} X-Forwarded-For={} key={}",
+                System.getenv("RENDER_INSTANCE_ID"), request.getRemoteAddr(), request.getHeader("True-Client-IP"),
+                request.getHeader("X-Forwarded-For"), key);
+        }
 
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
         if (probe.isConsumed()) {
