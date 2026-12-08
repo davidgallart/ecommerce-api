@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -77,7 +78,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (category != Category.AUTH && auth != null && auth.getPrincipal() instanceof AuthenticatedUser user) {
             return "user:" + user.id();
         }
-        return "ip:" + request.getRemoteAddr();
+        return "ip:" + clientIp(request);
+    }
+
+    private String clientIp(HttpServletRequest request) {
+        if (StringUtils.hasText(properties.clientIpHeader())) {
+            String ip = request.getHeader(properties.clientIpHeader());
+            if (StringUtils.hasText(ip)) {
+                return ip.trim();
+            }
+        }
+        return request.getRemoteAddr();
     }
 
     private int limitOf(Category category) {

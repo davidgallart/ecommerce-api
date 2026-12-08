@@ -23,12 +23,24 @@ class RateLimitFilterTest {
         new SecurityErrorHandler(JsonMapper.builder().findAndAddModules().build());
 
     private RateLimitFilter filter(boolean enabled) {
-        return new RateLimitFilter(new RateLimitProperties(enabled, 2, 1, 1), errorWriter);
+        return filter(enabled, null);
+    }
+
+    private RateLimitFilter filter(boolean enabled, String clientIpHeader) {
+        return new RateLimitFilter(new RateLimitProperties(enabled, 2, 1, 1, clientIpHeader), errorWriter);
     }
 
     private MockHttpServletResponse call(RateLimitFilter filter, String method, String path, String ip) throws Exception {
+        return call(filter, method, path, ip, null);
+    }
+
+    private MockHttpServletResponse call(RateLimitFilter filter, String method, String path, String ip,
+                                         String trueClientIp) throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest(method, path);
         request.setRemoteAddr(ip);
+        if (trueClientIp != null) {
+            request.addHeader("True-Client-IP", trueClientIp);
+        }
         MockHttpServletResponse response = new MockHttpServletResponse();
         filter.doFilter(request, response, new MockFilterChain());
         return response;
@@ -68,6 +80,32 @@ class RateLimitFilterTest {
 
         assertEquals(429, call(filter, "GET", "/product/all", "1.1.1.1").getStatus());
         assertEquals(200, call(filter, "GET", "/product/all", "2.2.2.2").getStatus());
+    }
+
+    @Test
+    void clientIpHeader_isUsedInsteadOfProxyAddress() throws Exception {
+        RateLimitFilter filter = filter(true, "True-Client-IP");
+
+        assertEquals(200, call(filter, "POST", "/auth/login", "10.0.0.1", "8.8.8.8").getStatus());
+        assertEquals(429, call(filter, "POST", "/auth/login", "10.0.0.2", "8.8.8.8").getStatus());
+        assertEquals(200, call(filter, "POST", "/auth/login", "10.0.0.1", "9.9.9.9").getStatus());
+    }
+
+    @Test
+    void clientIpHeaderMissing_fallsBackToRemoteAddress() throws Exception {
+        RateLimitFilter filter = filter(true, "True-Client-IP");
+
+        assertEquals(200, call(filter, "POST", "/auth/login", "1.1.1.1").getStatus());
+        assertEquals(429, call(filter, "POST", "/auth/login", "1.1.1.1").getStatus());
+        assertEquals(200, call(filter, "POST", "/auth/login", "2.2.2.2").getStatus());
+    }
+
+    @Test
+    void clientIpHeaderNotConfigured_ignoresTheHeader() throws Exception {
+        RateLimitFilter filter = filter(true);
+
+        assertEquals(200, call(filter, "POST", "/auth/login", "1.1.1.1", "8.8.8.8").getStatus());
+        assertEquals(200, call(filter, "POST", "/auth/login", "2.2.2.2", "8.8.8.8").getStatus());
     }
 
     @Test

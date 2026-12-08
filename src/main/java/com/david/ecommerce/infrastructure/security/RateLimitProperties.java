@@ -7,6 +7,7 @@ public record RateLimitProperties(
     boolean enabled,
     int generalPerMinute,
     int authPerMinute,
-    int paymentsPerMinute
+    int paymentsPerMinute,
+    String clientIpHeader
 ) {
 }
