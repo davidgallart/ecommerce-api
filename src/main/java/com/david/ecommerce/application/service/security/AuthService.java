@@ -8,7 +8,6 @@ import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.domain.ports.in.security.AuthUseCase;
 import com.david.ecommerce.domain.ports.out.security.TokenGenerator;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,7 +17,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class AuthService implements AuthUseCase {
 
@@ -26,6 +24,16 @@ public class AuthService implements AuthUseCase {
     private final PasswordEncoder passwordEncoder;
     private final TokenGenerator tokenGenerator;
     private final CartUseCase cartService;
+    private final String dummyPasswordHash;
+
+    public AuthService(UsersRepository userRepository, PasswordEncoder passwordEncoder,
+                       TokenGenerator tokenGenerator, CartUseCase cartService) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.tokenGenerator = tokenGenerator;
+        this.cartService = cartService;
+        this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    }
 
     @Override
     @Transactional
@@ -75,14 +83,14 @@ public class AuthService implements AuthUseCase {
     @Override
     public String login(String email, String rawPassword) {
 
-        Users user = userRepository.findUserByEmail(email)
-            .orElseThrow(InvalidCredentialsException::new);
+        Users user = userRepository.findUserByEmail(email).orElse(null);
+        boolean active = user != null && Boolean.TRUE.equals(user.getActive());
 
-        if (!Boolean.TRUE.equals(user.getActive())) {
-            throw new InvalidCredentialsException();
-        }
+        // Always run Argon2 so response time does not reveal whether the email exists.
+        String hash = active ? user.getPasswordHash() : dummyPasswordHash;
+        boolean passwordMatches = passwordEncoder.matches(rawPassword, hash);
 
-        if (!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
+        if (!active || !passwordMatches) {
             throw new InvalidCredentialsException();
         }
 
