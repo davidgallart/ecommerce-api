@@ -56,6 +56,20 @@ class ProductRepositoryImplTest {
     }
 
     @Test
+    void getActiveProducts_ok() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("name"));
+        ProductEntity entity = new ProductEntity();
+        Product product = new Product();
+
+        when(jpaRepository.findByActiveTrue(pageable)).thenReturn(new PageImpl<>(List.of(entity), pageable, 1));
+        when(mapper.toDomain(entity)).thenReturn(product);
+
+        Page<Product> result = repository.getActiveProducts(pageable);
+
+        assertEquals(List.of(product), result.getContent());
+    }
+
+    @Test
     void getProductById_ok() {
         UUID id = UUID.randomUUID();
 

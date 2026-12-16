@@ -23,6 +23,11 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
+    public List<Category> findActive() {
+        return mapper.toDomain(repository.findByActiveTrue());
+    }
+
+    @Override
     public Optional<Category> findById(Integer id) {
         return repository.findById(id).map(mapper::toDomain);
     }

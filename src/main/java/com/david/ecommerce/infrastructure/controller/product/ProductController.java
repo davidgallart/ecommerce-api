@@ -40,7 +40,24 @@ public class ProductController {
         @RequestParam(defaultValue = "name") String sort,
         @RequestParam(defaultValue = "asc") String direction) {
         Pageable pageable = PageRequests.of(page, size, sort, direction);
+        return ResponseEntity.ok(PageResponse.from(service.getActiveProducts(pageable).map(mapper::toResponse)));
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @GetMapping("/admin/all")
+    public ResponseEntity<PageResponse<ProductResponse>> findAllProductsForAdmin(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "name") String sort,
+        @RequestParam(defaultValue = "asc") String direction) {
+        Pageable pageable = PageRequests.of(page, size, sort, direction);
         return ResponseEntity.ok(PageResponse.from(service.getAllProducts(pageable).map(mapper::toResponse)));
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @GetMapping("/admin/{id}")
+    public ResponseEntity<ProductResponse> findProductByIdForAdmin(@PathVariable UUID id) {
+        return ResponseEntity.ok(mapper.toResponse(service.getProductById(id)));
     }
 
     @GetMapping("/search")
@@ -61,12 +78,12 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> findProductById(@PathVariable UUID id) {
-        return ResponseEntity.ok(mapper.toResponse(service.getProductById(id)));
+        return ResponseEntity.ok(mapper.toResponse(service.getActiveProductById(id)));
     }
 
     @GetMapping("/slug/{slug}")
     public ResponseEntity<ProductResponse> findProductBySlug(@PathVariable String slug) {
-        return ResponseEntity.ok(mapper.toResponse(service.getProductBySlug(slug)));
+        return ResponseEntity.ok(mapper.toResponse(service.getActiveProductBySlug(slug)));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")

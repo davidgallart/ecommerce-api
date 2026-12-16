@@ -23,8 +23,20 @@ public class CategoryService implements CategoryUseCase {
     }
 
     @Override
+    public List<Category> findActive() {
+        return repository.findActive();
+    }
+
+    @Override
     public Category findById(Integer id) {
         return repository.findById(id)
+            .orElseThrow(() -> new NotFoundException(CATEGORY_NOT_FOUND));
+    }
+
+    @Override
+    public Category findActiveById(Integer id) {
+        return repository.findById(id)
+            .filter(category -> Boolean.TRUE.equals(category.getActive()))
             .orElseThrow(() -> new NotFoundException(CATEGORY_NOT_FOUND));
     }
 

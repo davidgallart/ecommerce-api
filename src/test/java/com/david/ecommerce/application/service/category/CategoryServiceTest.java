@@ -85,6 +85,43 @@ class CategoryServiceTest {
     }
 
     @Test
+    void findActive_ok() {
+        Category category = new Category(1, "Categoria", "categoria", "Descripcion", true);
+
+        when(repository.findActive()).thenReturn(List.of(category));
+
+        assertEquals(List.of(category), service.findActive());
+        verify(repository, never()).findAll();
+    }
+
+    @Test
+    void findActiveById_active_ok() {
+        Category category = new Category(1, "Categoria", "categoria", "Descripcion", true);
+
+        when(repository.findById(1)).thenReturn(Optional.of(category));
+
+        assertEquals(category, service.findActiveById(1));
+    }
+
+    @Test
+    void findActiveById_inactive_notFound() {
+        Category category = new Category(1, "Categoria", "categoria", "Descripcion", false);
+
+        when(repository.findById(1)).thenReturn(Optional.of(category));
+
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> service.findActiveById(1));
+
+        assertEquals("Category not found", exception.getMessage());
+    }
+
+    @Test
+    void findActiveById_missing_notFound() {
+        when(repository.findById(1)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.findActiveById(1));
+    }
+
+    @Test
     void saveCategory_ok() {
         Category category = new Category(
             1,

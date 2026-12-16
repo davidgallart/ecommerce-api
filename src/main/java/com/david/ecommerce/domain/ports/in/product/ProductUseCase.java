@@ -13,12 +13,15 @@ import java.util.UUID;
 public interface ProductUseCase {
     Page<Product> getAllProducts(Pageable pageable);
 
+    Page<Product> getActiveProducts(Pageable pageable);
 
     Page<Product> searchProducts(String term, Integer categoryId, Pageable pageable);
 
     Product getProductById(UUID id);
 
-    Product getProductBySlug(String slug);
+    Product getActiveProductById(UUID id);
+
+    Product getActiveProductBySlug(String slug);
 
     Product createProduct(Product request);
 

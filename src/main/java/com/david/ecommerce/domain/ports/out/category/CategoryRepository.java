@@ -8,8 +8,13 @@ import java.util.Optional;
 public interface CategoryRepository {
     List<Category> findAll();
 
+    List<Category> findActive();
+
     Optional<Category> findById(Integer id);
+
     Category saveCategory(Category category);
+
     int updateCategory(Integer id, Category category);
+
     void deleteCategory(Integer id);
 }

@@ -64,7 +64,7 @@ class ActuatorSecurityTest {
 
     @Test
     void otherEndpoints_stillRequireToken() throws Exception {
-        mockMvc.perform(get("/product/all")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/cart")).andExpect(status().isUnauthorized());
     }
 
     @Nested
