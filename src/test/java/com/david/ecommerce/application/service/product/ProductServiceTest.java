@@ -114,48 +114,87 @@ class ProductServiceTest {
     }
 
     @Test
-    void getProductBySlug_ok() {
-        String slug = "producto";
+    void getActiveProducts_ok_sortsByNameByDefault() {
+        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "name"));
+        Page<Product> page = new PageImpl<>(List.of(createProduct()), sanitized, 1);
 
-        Product product = new Product(
-            UUID.randomUUID(),
-            "Producto",
-            slug,
-            "Descripcion",
-            1000L,
-            "EUR",
-            10,
-            "SKU001",
-            true,
-            1,
-            Instant.now(),
-            Instant.now()
-        );
+        when(repository.getActiveProducts(sanitized)).thenReturn(page);
 
-        when(repository.getProductBySlug(slug)).thenReturn(Optional.of(product));
-
-        Product result = service.getProductBySlug(slug);
-
-        assertNotNull(result);
-        assertEquals(slug, result.getSlug());
-
-        verify(repository).getProductBySlug(slug);
+        assertEquals(page, service.getActiveProducts(PageRequest.of(0, 20)));
+        verify(repository, never()).getAllProducts(any());
     }
 
     @Test
-    void getProductBySlug_error() {
+    void getActiveProductById_active_ok() {
+        Product product = createProduct();
+
+        when(repository.getProductById(product.getId())).thenReturn(Optional.of(product));
+
+        assertEquals(product, service.getActiveProductById(product.getId()));
+    }
+
+    @Test
+    void getActiveProductById_inactive_notFound() {
+        Product product = createProduct();
+        product.setActive(false);
+
+        when(repository.getProductById(product.getId())).thenReturn(Optional.of(product));
+
+        NotFoundException exception = assertThrows(
+            NotFoundException.class,
+            () -> service.getActiveProductById(product.getId())
+        );
+
+        assertEquals("Product with id " + product.getId() + " not found", exception.getMessage());
+    }
+
+    @Test
+    void getActiveProductById_missing_notFound() {
+        UUID id = UUID.randomUUID();
+
+        when(repository.getProductById(id)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.getActiveProductById(id));
+    }
+
+    @Test
+    void getActiveProductBySlug_active_ok() {
+        Product product = createProduct();
+
+        when(repository.getProductBySlug("producto")).thenReturn(Optional.of(product));
+
+        Product result = service.getActiveProductBySlug("producto");
+
+        assertEquals("producto", result.getSlug());
+    }
+
+    @Test
+    void getActiveProductBySlug_inactive_notFound() {
+        Product product = createProduct();
+        product.setActive(false);
+
+        when(repository.getProductBySlug("producto")).thenReturn(Optional.of(product));
+
+        NotFoundException exception = assertThrows(
+            NotFoundException.class,
+            () -> service.getActiveProductBySlug("producto")
+        );
+
+        assertEquals("Product with SLUG producto not found", exception.getMessage());
+    }
+
+    @Test
+    void getActiveProductBySlug_missing_notFound() {
         String slug = "producto";
 
         when(repository.getProductBySlug(slug)).thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
-            () -> service.getProductBySlug(slug)
+            () -> service.getActiveProductBySlug(slug)
         );
 
         assertEquals("Product with SLUG " + slug + " not found", exception.getMessage());
-
-        verify(repository).getProductBySlug(slug);
     }
 
     @Test

@@ -10,6 +10,8 @@ import java.util.UUID;
 public interface ProductRepository {
     Page<Product> getAllProducts(Pageable pageable);
 
+    Page<Product> getActiveProducts(Pageable pageable);
+
 
     Page<Product> search(String term, Integer categoryId, Pageable pageable);
 

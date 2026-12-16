@@ -97,5 +97,6 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
 
     Optional<ProductEntity> findBySlug(String slug);
 
+    Page<ProductEntity> findByActiveTrue(Pageable pageable);
 
 }

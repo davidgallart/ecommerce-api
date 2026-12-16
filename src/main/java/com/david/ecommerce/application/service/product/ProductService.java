@@ -36,6 +36,11 @@ public class ProductService implements ProductUseCase {
     }
 
     @Override
+    public Page<Product> getActiveProducts(Pageable pageable) {
+        return repository.getActiveProducts(sanitize(pageable));
+    }
+
+    @Override
     public Page<Product> searchProducts(String term, Integer categoryId, Pageable pageable) {
         return repository.search(term, categoryId, sanitize(pageable));
     }
@@ -46,8 +51,16 @@ public class ProductService implements ProductUseCase {
     }
 
     @Override
-    public Product getProductBySlug(String slug) {
+    public Product getActiveProductById(UUID id) {
+        return repository.getProductById(id)
+            .filter(product -> Boolean.TRUE.equals(product.getActive()))
+            .orElseThrow(() -> new NotFoundException("Product with id " + id + " not found"));
+    }
+
+    @Override
+    public Product getActiveProductBySlug(String slug) {
         return repository.getProductBySlug(slug)
+            .filter(product -> Boolean.TRUE.equals(product.getActive()))
             .orElseThrow(() -> new NotFoundException("Product with SLUG " + slug + " not found"));
     }
 

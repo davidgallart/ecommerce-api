@@ -45,6 +45,17 @@ class CategoryRepositoryImplTest {
     }
 
     @Test
+    void findActive_ok() {
+        List<CategoryEntity> entities = List.of(new CategoryEntity());
+        List<Category> categories = List.of(new Category());
+
+        when(jpaRepository.findByActiveTrue()).thenReturn(entities);
+        when(mapper.toDomain(entities)).thenReturn(categories);
+
+        assertEquals(categories, repository.findActive());
+    }
+
+    @Test
     void findById_ok() {
         CategoryEntity entity = new CategoryEntity();
         Category category = new Category();

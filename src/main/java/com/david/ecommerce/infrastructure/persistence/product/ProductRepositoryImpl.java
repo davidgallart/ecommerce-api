@@ -33,6 +33,11 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
+    public Page<Product> getActiveProducts(Pageable pageable) {
+        return repository.findByActiveTrue(pageable).map(mapper::toDomain);
+    }
+
+    @Override
     public Page<Product> search(String term, Integer categoryId, Pageable pageable) {
         String pattern = (term == null || term.isBlank())
             ? "%"

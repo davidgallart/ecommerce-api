@@ -30,11 +30,23 @@ public class CategoryController {
 
     @GetMapping("/all")
     public ResponseEntity<List<CategoryResponse>> findAllCategories() {
-        return ResponseEntity.ok(mapper.toResponse(service.findAll()));
+        return ResponseEntity.ok(mapper.toResponse(service.findActive()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<CategoryResponse> findCategoryById(@PathVariable Integer id) {
+        return ResponseEntity.ok(mapper.toResponse(service.findActiveById(id)));
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @GetMapping("/admin/all")
+    public ResponseEntity<List<CategoryResponse>> findAllCategoriesForAdmin() {
+        return ResponseEntity.ok(mapper.toResponse(service.findAll()));
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @GetMapping("/admin/{id}")
+    public ResponseEntity<CategoryResponse> findCategoryByIdForAdmin(@PathVariable Integer id) {
         return ResponseEntity.ok(mapper.toResponse(service.findById(id)));
     }
 
