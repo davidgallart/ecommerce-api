@@ -20,7 +20,8 @@ public class OpenApiConfig {
                 .title("Ecommerce API")
                 .version("1.0")
                 .description("REST API for an online store: catalog, cart, orders, payments and users. "
-                    + "Log in with POST /auth/login and use the token in Authorize."))
+                    + "Log in with POST /auth/login and use the token in Authorize."
+                    + "\n\nMade by David Gallart"))
             .addSecurityItem(new SecurityRequirement().addList(schemeName))
             .components(new Components().addSecuritySchemes(
                 schemeName,
