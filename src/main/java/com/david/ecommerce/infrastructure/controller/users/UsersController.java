@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-@Tag(name = "Users", description = "Profile of the logged-in user and user administration")
+@Tag(name = "Users")
 @ApiResponse(responseCode = "401", description = "Missing or invalid JWT")
 @ApiResponse(responseCode = "429", description = "Too many requests")
 @RestController
