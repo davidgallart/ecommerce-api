@@ -130,10 +130,12 @@ Todas las variables están en `.env.example`. Las que hay que rellenar:
 ## Tests
 
 ```bash
-./mvnw test
+./mvnw test     # tests unitarios
+./mvnw verify   # unitarios + integración (necesita Docker)
 ```
 
-Tests unitarios de servicios, reglas de dominio, seguridad y repositorios.
+Tests unitarios de servicios, reglas de dominio, seguridad y repositorios. Los tests de integración levantan un
+PostgreSQL temporal con Testcontainers.
 
 ## Monitorización y pruebas de carga
 
@@ -264,10 +266,12 @@ All variables are listed in `.env.example`. The ones you must fill in:
 ## Tests
 
 ```bash
-./mvnw test
+./mvnw test     # unit tests
+./mvnw verify   # unit + integration tests (needs Docker)
 ```
 
-Unit tests for services, domain rules, security and repositories.
+Unit tests for services, domain rules, security and repositories. Integration tests start a temporary PostgreSQL with
+Testcontainers.
 
 ## Monitoring and load testing
 
