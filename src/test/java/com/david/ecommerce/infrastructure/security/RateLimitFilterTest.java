@@ -1,7 +1,7 @@
 package com.david.ecommerce.infrastructure.security;
 
 import com.david.ecommerce.domain.model.users.Role;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RateLimitFilterTest {
 
     private final SecurityErrorHandler errorWriter =
-        new SecurityErrorHandler(JsonMapper.builder().findAndAddModules().build());
+        new SecurityErrorHandler(JsonMapper.builder().build());
 
     private RateLimitFilter filter(boolean enabled) {
         return filter(enabled, null);
