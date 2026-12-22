@@ -67,8 +67,10 @@ public class ProductService implements ProductUseCase {
     @Override
     @Transactional
     public Product createProduct(Product product) {
+        Instant now = Instant.now();
         product.setId(UUID.randomUUID());
-        product.setCreatedAt(Instant.now());
+        product.setCreatedAt(now);
+        product.setUpdatedAt(now);
         return repository.save(product);
     }
 
