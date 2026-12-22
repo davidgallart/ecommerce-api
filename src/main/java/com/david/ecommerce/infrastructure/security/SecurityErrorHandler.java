@@ -1,7 +1,7 @@
 package com.david.ecommerce.infrastructure.security;
 
 import com.david.ecommerce.infrastructure.controller.response.ErrorResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
