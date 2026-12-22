@@ -4,7 +4,7 @@
 
 <p>
   <img alt="Java 21" src="https://img.shields.io/badge/Java_21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white">
-  <img alt="Spring Boot 3.5" src="https://img.shields.io/badge/Spring_Boot_3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white">
+  <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring_Boot_4.2-6DB33F?style=for-the-badge&logo=springboot&logoColor=white">
   <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">
   <img alt="JWT" src="https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white">
@@ -24,7 +24,7 @@ usuarios con roles. Hecha con Spring Boot siguiendo una arquitectura hexagonal.
 
 | Área                 | Tecnología                                                     |
 |----------------------|----------------------------------------------------------------|
-| Lenguaje / framework | Java 21, Spring Boot 3.5                                       |
+| Lenguaje / framework | Java 21, Spring Boot 4.2                                       |
 | Persistencia         | PostgreSQL 16, Spring Data JPA / Hibernate, Flyway             |
 | Seguridad            | Spring Security, JWT (jjwt), Argon2id, rate limit con Bucket4j |
 | Mapeo                | MapStruct, Lombok                                              |
@@ -161,7 +161,7 @@ with roles. Built with Spring Boot following a hexagonal architecture.
 
 | Area                 | Technology                                                    |
 |----------------------|---------------------------------------------------------------|
-| Language / framework | Java 21, Spring Boot 3.5                                      |
+| Language / framework | Java 21, Spring Boot 4.2                                      |
 | Persistence          | PostgreSQL 16, Spring Data JPA / Hibernate, Flyway            |
 | Security             | Spring Security, JWT (jjwt), Argon2id, Bucket4j rate limiting |
 | Mapping              | MapStruct, Lombok                                             |
