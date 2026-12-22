@@ -226,6 +226,7 @@ class ProductServiceTest {
         assertNotNull(product.getId());
         assertNotEquals(originalId, product.getId());
         assertFalse(product.getCreatedAt().isBefore(before));
+        assertEquals(product.getCreatedAt(), product.getUpdatedAt());
 
         verify(repository).save(product);
     }
