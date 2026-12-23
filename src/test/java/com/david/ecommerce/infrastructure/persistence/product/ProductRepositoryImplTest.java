@@ -239,7 +239,7 @@ class ProductRepositoryImplTest {
         Page<Product> result = repository.search("iPhone", categoryId, pageable);
 
         assertEquals(1, result.getTotalElements());
-        assertEquals(product, result.getContent().get(0));
+        assertEquals(product, result.getContent().getFirst());
     }
 
     @Test
@@ -253,7 +253,7 @@ class ProductRepositoryImplTest {
         Page<Product> result = repository.search(null, null, pageable);
 
         assertEquals(1, result.getTotalElements());
-        assertEquals(product, result.getContent().get(0));
+        assertEquals(product, result.getContent().getFirst());
     }
 
     @Test

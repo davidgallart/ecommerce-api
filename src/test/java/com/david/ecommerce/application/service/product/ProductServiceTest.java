@@ -338,7 +338,7 @@ class ProductServiceTest {
 
         assertNotNull(result);
         assertEquals(1, result.getTotalElements());
-        assertEquals(product, result.getContent().get(0));
+        assertEquals(product, result.getContent().getFirst());
 
         verify(repository).search("iphone", 3, pageable);
     }
@@ -435,7 +435,7 @@ class ProductServiceTest {
 
         assertEquals(3000L, result.getTotalAmount());
         assertEquals(1, result.getItems().size());
-        assertEquals(3000L, result.getItems().get(0).getLineTotal());
+        assertEquals(3000L, result.getItems().getFirst().getLineTotal());
         verify(repository).decreaseStock(product.getId(), 3);
     }
 

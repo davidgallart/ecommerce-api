@@ -58,7 +58,7 @@ class CartServiceTest {
         Page<Cart> result = service.getAllCart(PageRequest.of(0, 20));
 
         assertEquals(2, result.getContent().size());
-        assertEquals(List.of(item), result.getContent().get(0).getItems());
+        assertEquals(List.of(item), result.getContent().getFirst().getItems());
         assertEquals(List.of(), result.getContent().get(1).getItems());
     }
 
@@ -97,7 +97,7 @@ class CartServiceTest {
         assertEquals(cartId, result.getId());
         assertEquals(userId, result.getUserId());
         assertEquals(1, result.getItems().size());
-        assertEquals(item, result.getItems().get(0));
+        assertEquals(item, result.getItems().getFirst());
 
         verify(repository, times(1)).getCartByUserId(userId);
         verify(repository, times(1)).getCartItems(cartId);

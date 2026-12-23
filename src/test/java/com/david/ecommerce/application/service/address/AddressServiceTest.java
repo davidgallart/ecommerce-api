@@ -68,7 +68,7 @@ class AddressServiceTest {
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(addresses, result);
-        assertEquals(userId, result.get(0).getUserId());
+        assertEquals(userId, result.getFirst().getUserId());
 
         verify(repository, times(1)).findAddressByUserId(userId);
     }
