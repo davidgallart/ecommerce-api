@@ -2,6 +2,7 @@ package com.david.ecommerce.application.service.order;
 
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.ConflictException;
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.model.cart.Cart;
@@ -162,19 +163,11 @@ class OrderServiceTest {
     }
 
     @Test
-    void findOrdersByUserId_sortInvalido_usaCreatedAt() {
-        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "hack"));
-        Page<Order> orderPage = new PageImpl<>(List.of(), pageable, 0);
+    void findOrdersByUserId_invalidSortField_error() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("hack"));
 
-        when(repository.findOrdersByUserId(any(), any(Pageable.class))).thenReturn(orderPage);
-
-        service.findOrdersByUserId(userId, pageable);
-
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(repository).findOrdersByUserId(eq(userId), captor.capture());
-
-        Sort.Order order = captor.getValue().getSort().iterator().next();
-        assertEquals("createdAt", order.getProperty());
+        assertThrows(InvalidInputException.class, () -> service.findOrdersByUserId(userId, pageable));
+        verify(repository, never()).findOrdersByUserId(any(), any());
     }
 
     @Test

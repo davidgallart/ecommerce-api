@@ -46,6 +46,7 @@ public class ProductController {
 
     @Operation(summary = "List products", description = "Paginated list of active products. No login required.")
     @ApiResponse(responseCode = "200", description = "Page of products")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @SecurityRequirements
     @GetMapping("/all")
     public ResponseEntity<PageResponse<ProductResponse>> findAllProducts(
@@ -59,6 +60,7 @@ public class ProductController {
 
     @Operation(summary = "List all products (admin)", description = "Paginated list including deactivated products.")
     @ApiResponse(responseCode = "200", description = "Page of products")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @ApiResponse(responseCode = "401", description = "Missing or invalid JWT")
     @ApiResponse(responseCode = "403", description = "Not an admin")
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -87,6 +89,7 @@ public class ProductController {
         description = "Active products whose name, slug or SKU contain the term (case-insensitive), "
             + "optionally filtered by category. No login required.")
     @ApiResponse(responseCode = "200", description = "Page of matching products")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @SecurityRequirements
     @GetMapping("/search")
     public ResponseEntity<PageResponse<ProductResponse>> searchProducts(
@@ -122,7 +125,7 @@ public class ProductController {
         return ResponseEntity.ok(mapper.toResponse(service.getActiveProductBySlug(slug)));
     }
 
-    @Operation(summary = "Create a product (admin)", description = "Price is sent in the currency unit, e.g. 19.99.")
+    @Operation(summary = "Create a product (admin)", description = "Price is sent in euros, e.g. 19.99. Only EUR is supported.")
     @ApiResponse(responseCode = "201", description = "Product created")
     @ApiResponse(responseCode = "400", description = "Invalid values")
     @ApiResponse(responseCode = "401", description = "Missing or invalid JWT")
@@ -135,7 +138,7 @@ public class ProductController {
             .body(mapper.toResponse(service.createProduct(mapper.toDomain(request))));
     }
 
-    @Operation(summary = "Update a product (admin)", description = "Replaces all the fields of the product.")
+    @Operation(summary = "Update a product (admin)", description = "Replaces all the fields of the product. Only EUR is supported.")
     @ApiResponse(responseCode = "200", description = "Product updated")
     @ApiResponse(responseCode = "400", description = "Invalid values")
     @ApiResponse(responseCode = "401", description = "Missing or invalid JWT")

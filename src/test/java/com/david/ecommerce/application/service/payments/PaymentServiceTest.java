@@ -1,6 +1,7 @@
 package com.david.ecommerce.application.service.payments;
 
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.order.Order;
 import com.david.ecommerce.domain.model.order.OrderStatus;
@@ -168,17 +169,11 @@ class PaymentServiceTest {
     }
 
     @Test
-    void findAllPayments_invalidSortField_fallsBackToCreatedAt() {
-        Page<Payment> page = new PageImpl<>(List.of(new Payment()));
-        when(repository.findAllPayments(any(Pageable.class))).thenReturn(page);
+    void findAllPayments_invalidSortField_error() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("hacked"));
 
-        assertEquals(page, service.findAllPayments(PageRequest.of(1, 10, Sort.by(Sort.Direction.ASC, "hacked"))));
-
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(repository).findAllPayments(captor.capture());
-        assertEquals(1, captor.getValue().getPageNumber());
-        assertEquals(10, captor.getValue().getPageSize());
-        assertEquals(Sort.by(Sort.Direction.ASC, "createdAt"), captor.getValue().getSort());
+        assertThrows(InvalidInputException.class, () -> service.findAllPayments(pageable));
+        verify(repository, never()).findAllPayments(any());
     }
 
     @Test

@@ -77,6 +77,7 @@ public class PaymentController {
 
     @Operation(summary = "List my payments", description = "Includes failed and refunded payments.")
     @ApiResponse(responseCode = "200", description = "Page of payments of the logged-in user")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @ApiResponse(responseCode = "429", description = "Too many requests")
     @GetMapping("/payments")
     public ResponseEntity<PageResponse<PaymentResponse>> findMyPayments(
@@ -94,6 +95,7 @@ public class PaymentController {
 
     @Operation(summary = "List all payments (admin)")
     @ApiResponse(responseCode = "200", description = "Page of payments")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @ApiResponse(responseCode = "403", description = "Not an admin")
     @ApiResponse(responseCode = "429", description = "Too many requests")
     @PreAuthorize("hasAuthority('ADMIN')")
