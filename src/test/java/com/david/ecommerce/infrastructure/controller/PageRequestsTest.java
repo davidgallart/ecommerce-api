@@ -1,10 +1,12 @@
 package com.david.ecommerce.infrastructure.controller;
 
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PageRequestsTest {
 
@@ -33,5 +35,10 @@ class PageRequestsTest {
     @Test
     void unknownDirection_defaultsToAsc() {
         assertEquals(Sort.by(Sort.Direction.ASC, "name"), PageRequests.of(0, 20, "name", "xyz").getSort());
+    }
+
+    @Test
+    void blankSort_error() {
+        assertThrows(InvalidInputException.class, () -> PageRequests.of(0, 20, " ", "asc"));
     }
 }

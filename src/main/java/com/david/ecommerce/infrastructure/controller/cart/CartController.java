@@ -46,6 +46,7 @@ public class CartController {
 
     @Operation(summary = "List carts (admin)", description = "Paginated list of all carts with their items.")
     @ApiResponse(responseCode = "200", description = "Page of carts")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @ApiResponse(responseCode = "403", description = "Not an admin")
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/all")

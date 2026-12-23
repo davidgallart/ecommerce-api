@@ -1,5 +1,6 @@
 package com.david.ecommerce.application.service.product;
 
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.order.OrderTotalItems;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
@@ -57,15 +58,11 @@ class ProductServiceTest {
     }
 
     @Test
-    void getAllProducts_invalidSortField_fallsBackToName() {
-        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "name"));
-        Page<Product> page = new PageImpl<>(List.of(), sanitized, 0);
+    void getAllProducts_invalidSortField_error() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("sku"));
 
-        when(repository.getAllProducts(sanitized)).thenReturn(page);
-
-        Page<Product> result = service.getAllProducts(PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "sku")));
-
-        assertEquals(page, result);
+        assertThrows(InvalidInputException.class, () -> service.getAllProducts(pageable));
+        verify(repository, never()).getAllProducts(any());
     }
 
     @Test
@@ -365,21 +362,11 @@ class ProductServiceTest {
     }
 
     @Test
-    void searchProducts_sortInvalido_seUsaName() {
-        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "hack"));
-        Page<Product> productPage = new PageImpl<>(List.of(), pageable, 0);
+    void searchProducts_invalidSortField_error() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("hack"));
 
-        when(repository.search(any(), any(), any(Pageable.class)))
-            .thenReturn(productPage);
-
-        service.searchProducts("x", null, pageable);
-
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(repository).search(eq("x"), isNull(), captor.capture());
-
-        Sort.Order order = captor.getValue().getSort().iterator().next();
-        assertEquals("name", order.getProperty());
-        assertEquals(Sort.Direction.DESC, order.getDirection());
+        assertThrows(InvalidInputException.class, () -> service.searchProducts("x", null, pageable));
+        verify(repository, never()).search(any(), any(), any());
     }
 
     @Test

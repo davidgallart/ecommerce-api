@@ -41,6 +41,7 @@ public class UsersController {
 
     @Operation(summary = "List users (admin)", description = "Paginated list of all users, including deactivated ones.")
     @ApiResponse(responseCode = "200", description = "Page of users")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @ApiResponse(responseCode = "403", description = "Not an admin")
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/all")

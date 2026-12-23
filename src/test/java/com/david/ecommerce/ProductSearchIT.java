@@ -58,6 +58,11 @@ class ProductSearchIT extends IntegrationTestSupport {
     }
 
     @Test
+    void search_invalidSortField_returns400() throws Exception {
+        mockMvc.perform(inCategory().param("sort", "hack")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void search_paginatesAndCountsAllMatches() throws Exception {
         search(inCategory().param("page", "1").param("size", "2"))
             .andExpect(jsonPath("$.content[*].name", contains("Red shirt")))

@@ -44,6 +44,7 @@ public class AddressController {
 
     @Operation(summary = "List addresses (admin)", description = "Paginated list of the addresses of all users.")
     @ApiResponse(responseCode = "200", description = "Page of addresses")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @ApiResponse(responseCode = "403", description = "Not an admin")
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/all")

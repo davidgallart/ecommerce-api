@@ -62,6 +62,7 @@ public class OrderController {
 
     @Operation(summary = "List my orders")
     @ApiResponse(responseCode = "200", description = "Page of orders of the logged-in user")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @GetMapping
     public ResponseEntity<PageResponse<OrderResponse>> findMyOrders(
         @AuthenticationPrincipal AuthenticatedUser user,
@@ -90,6 +91,7 @@ public class OrderController {
 
     @Operation(summary = "List all orders (admin)")
     @ApiResponse(responseCode = "200", description = "Page of orders")
+    @ApiResponse(responseCode = "400", description = "Invalid sort field")
     @ApiResponse(responseCode = "403", description = "Not an admin")
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/all")

@@ -55,15 +55,11 @@ class UsersServiceTest {
     }
 
     @Test
-    void findAllUsers_invalidSortField_fallsBackToCreatedAt() {
-        Pageable sanitized = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "createdAt"));
-        Page<Users> page = new PageImpl<>(List.of(), sanitized, 0);
+    void findAllUsers_invalidSortField_error() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("passwordHash"));
 
-        when(repository.findAllUsers(sanitized)).thenReturn(page);
-
-        Page<Users> result = service.findAllUsers(PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "passwordHash")));
-
-        assertEquals(page, result);
+        assertThrows(InvalidInputException.class, () -> service.findAllUsers(pageable));
+        verify(repository, never()).findAllUsers(any());
     }
 
     @Test

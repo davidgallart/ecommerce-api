@@ -1,10 +1,12 @@
 package com.david.ecommerce.infrastructure.controller.product.request;
 
+import com.david.ecommerce.domain.model.money.Money;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,7 +29,7 @@ public class ProductRequest {
     @Digits(integer = 8, fraction = 2)
     private BigDecimal price;
     @NotBlank
-    @Size(max = 10)
+    @Pattern(regexp = Money.DEFAULT_CURRENCY, message = "only " + Money.DEFAULT_CURRENCY + " is supported")
     private String currency;
     @NotNull
     @Min(0)
