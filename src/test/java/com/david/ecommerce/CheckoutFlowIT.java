@@ -116,7 +116,7 @@ class CheckoutFlowIT extends IntegrationTestSupport {
         List<String> orderIds = runAtTheSameTime(() -> read(requestCheckout(addressId, key)
             .andExpect(status().isOk()), "$.id"));
 
-        assertThat(orderIds.get(0)).isEqualTo(orderIds.get(1));
+        assertThat(orderIds.getFirst()).isEqualTo(orderIds.get(1));
         expectOrders(1);
         expectStock(INITIAL_STOCK - 1);
     }

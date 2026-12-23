@@ -44,7 +44,7 @@ class CategoryServiceTest {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(category, result.get(0));
+        assertEquals(category, result.getFirst());
 
         verify(repository).findAll();
     }
