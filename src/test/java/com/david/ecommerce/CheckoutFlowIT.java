@@ -3,8 +3,10 @@ package com.david.ecommerce;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -97,7 +99,7 @@ class CheckoutFlowIT extends IntegrationTestSupport {
         String addressId = createAddress();
         addToCart(1);
 
-        List<Integer> statuses = runAtTheSameTime(() -> requestCheckout(addressId)
+        List<Integer> statuses = runAtTheSameTime(() -> requestCheckout(addressId, null)
             .andReturn().getResponse().getStatus());
 
         assertThat(statuses).containsExactlyInAnyOrder(200, 422);
@@ -105,10 +107,56 @@ class CheckoutFlowIT extends IntegrationTestSupport {
         expectStock(INITIAL_STOCK - 1);
     }
 
+    @Test
+    void checkout_twiceAtTheSameTimeWithSameKey_bothReturnTheSameOrder() throws Exception {
+        String addressId = createAddress();
+        addToCart(1);
+        String key = UUID.randomUUID().toString();
+
+        List<String> orderIds = runAtTheSameTime(() -> read(requestCheckout(addressId, key)
+            .andExpect(status().isOk()), "$.id"));
+
+        assertThat(orderIds.get(0)).isEqualTo(orderIds.get(1));
+        expectOrders(1);
+        expectStock(INITIAL_STOCK - 1);
+    }
+
+    @Test
+    void checkout_retriedWithSameKey_returnsTheSameOrder() throws Exception {
+        String addressId = createAddress();
+        addToCart(2);
+        String key = UUID.randomUUID().toString();
+        String orderId = read(requestCheckout(addressId, key).andExpect(status().isOk()), "$.id");
+
+        requestCheckout(addressId, key)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(orderId))
+            .andExpect(jsonPath("$.totalAmount").value(39.98))
+            .andExpect(jsonPath("$.items[0].quantity").value(2));
+
+        expectOrders(1);
+        expectStock(INITIAL_STOCK - 2);
+    }
+
+    @Test
+    void checkout_sameKeyFromAnotherCustomer_createsTheirOwnOrder() throws Exception {
+        String key = UUID.randomUUID().toString();
+        addToCart(1);
+        String firstOrderId = read(requestCheckout(createAddress(), key).andExpect(status().isOk()), "$.id");
+
+        customerToken = tokenOf(registerCustomer());
+        addToCart(1);
+        String secondOrderId = read(requestCheckout(createAddress(), key).andExpect(status().isOk()), "$.id");
+
+        assertThat(secondOrderId).isNotEqualTo(firstOrderId);
+        expectOrders(1);
+        expectStock(INITIAL_STOCK - 2);
+    }
+
     private String checkout(int quantity) throws Exception {
         String addressId = createAddress();
         addToCart(quantity);
-        return read(requestCheckout(addressId).andExpect(status().isOk()), "$.id");
+        return read(requestCheckout(addressId, null).andExpect(status().isOk()), "$.id");
     }
 
     private String createAddress() throws Exception {
@@ -124,10 +172,14 @@ class CheckoutFlowIT extends IntegrationTestSupport {
             """.formatted(productId, quantity)), customerToken).andExpect(status().isCreated());
     }
 
-    private ResultActions requestCheckout(String addressId) throws Exception {
-        return perform(json(post("/orders/checkout"), """
+    private ResultActions requestCheckout(String addressId, String idempotencyKey) throws Exception {
+        MockHttpServletRequestBuilder request = json(post("/orders/checkout"), """
             {"addressId": "%s"}
-            """.formatted(addressId)), customerToken);
+            """.formatted(addressId));
+        if (idempotencyKey != null) {
+            request.header("Idempotency-Key", idempotencyKey);
+        }
+        return perform(request, customerToken);
     }
 
     private <T> List<T> runAtTheSameTime(Callable<T> action) throws Exception {

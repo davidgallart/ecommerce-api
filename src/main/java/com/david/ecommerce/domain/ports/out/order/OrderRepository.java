@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public interface OrderRepository {
 
-    void createOrder(Order order);
+    void createOrder(Order order, String idempotencyKey);
 
     void createOrderItems(OrderItem item, UUID orderId);
 
@@ -20,6 +20,8 @@ public interface OrderRepository {
     Page<Order> findAllOrders(Pageable pageable);
 
     Optional<Order> findOrderById(UUID id);
+
+    Optional<Order> findOrderByIdempotencyKey(UUID userId, String idempotencyKey);
 
     Optional<Order> lockOrderById(UUID id);
 

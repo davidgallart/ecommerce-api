@@ -27,11 +27,12 @@ public class OrderRepositoryImpl implements OrderRepository {
 
 
     @Override
-    public void createOrder(Order order) {
+    public void createOrder(Order order, String idempotencyKey) {
 
         orderRepository.createOrder(order.getId(), order.getUserId(),
             order.getStatus().toString(), order.getTotalAmount(),
             order.getCurrency(), shippingAddressJsonMapper.toJson(order.getShippingAddress()),
+            idempotencyKey,
             order.getCreatedAt(), order.getCreatedAt());
     }
 
@@ -57,6 +58,12 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public Optional<Order> findOrderById(UUID id) {
         return orderRepository.findByIdWithItems(id)
+            .map(orderMapper::toDomain);
+    }
+
+    @Override
+    public Optional<Order> findOrderByIdempotencyKey(UUID userId, String idempotencyKey) {
+        return orderRepository.findByIdempotencyKey(userId, idempotencyKey)
             .map(orderMapper::toDomain);
     }
 

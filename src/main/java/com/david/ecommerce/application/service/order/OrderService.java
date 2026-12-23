@@ -3,6 +3,7 @@ package com.david.ecommerce.application.service.order;
 import com.david.ecommerce.application.service.PageableSanitizer;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
 import com.david.ecommerce.domain.exceptions.ConflictException;
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.address.Address;
 import com.david.ecommerce.domain.model.cart.Cart;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -33,6 +35,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OrderService implements OrderUseCase {
     private static final String ORDER_NOT_FOUND = "Order not found";
+    private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 100;
     private static final Set<String> SORT_FIELDS = Set.of("createdAt", "totalAmount", "status");
     private static final Map<OrderStatus, Set<OrderStatus>> ALLOWED_TRANSITIONS = new EnumMap<>(OrderStatus.class);
 
@@ -51,8 +54,15 @@ public class OrderService implements OrderUseCase {
 
     @Override
     @Transactional
-    public Order createOrder(UUID userId, UUID addressId) {
+    public Order createOrder(UUID userId, UUID addressId, String idempotencyKey) {
+        validateIdempotencyKey(idempotencyKey);
         Cart cart = cartService.getCartByUserId(userId);
+        if (idempotencyKey != null) {
+            Optional<Order> existing = repository.findOrderByIdempotencyKey(userId, idempotencyKey);
+            if (existing.isPresent()) {
+                return existing.get();
+            }
+        }
         if (cart.getItems().isEmpty()) {
             throw new BusinessRuleViolationException("Cart is empty");
         }
@@ -64,7 +74,7 @@ public class OrderService implements OrderUseCase {
         Order order = new Order(orderId, userId, OrderStatus.PENDING, totalItems.getTotalAmount(),
             cart.currency(), address, totalItems.getItems(), now, now);
 
-        repository.createOrder(order);
+        repository.createOrder(order, idempotencyKey);
 
         for (OrderItem item : totalItems.getItems()) {
             repository.createOrderItems(item, orderId);
@@ -123,6 +133,13 @@ public class OrderService implements OrderUseCase {
             throw new BusinessRuleViolationException("Only paid orders can be refunded, current status is " + order.getStatus());
         }
         changeStatus(order, OrderStatus.CANCELLED);
+    }
+
+    private void validateIdempotencyKey(String key) {
+        if (key != null && (key.isBlank() || key.length() > MAX_IDEMPOTENCY_KEY_LENGTH)) {
+            throw new InvalidInputException(
+                "Idempotency-Key must have between 1 and " + MAX_IDEMPOTENCY_KEY_LENGTH + " characters");
+        }
     }
 
     private Order findOrderById(UUID orderId) {

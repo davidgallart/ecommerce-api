@@ -60,11 +60,11 @@ class OrderRepositoryImplTest {
             2000L, "EUR", address, List.of(), now, now);
         when(shippingAddressJsonMapper.toJson(address)).thenReturn("{}");
 
-        repository.createOrder(order);
+        repository.createOrder(order, "key-1");
 
         verify(orderRepository).createOrder(
             eq(id), eq(userId), eq("PENDING"), eq(2000L),
-            eq("EUR"), eq("{}"), eq(now), eq(now)
+            eq("EUR"), eq("{}"), eq("key-1"), eq(now), eq(now)
         );
     }
 
@@ -97,7 +97,7 @@ class OrderRepositoryImplTest {
         Page<Order> result = repository.findOrdersByUserId(userId, pageable);
 
         assertEquals(1, result.getTotalElements());
-        assertEquals(order, result.getContent().get(0));
+        assertEquals(order, result.getContent().getFirst());
 
         verify(orderRepository).findByUserId(userId, pageable);
         verify(orderMapper).toSummaryDomain(entity);
@@ -117,7 +117,7 @@ class OrderRepositoryImplTest {
         Page<Order> result = repository.findAllOrders(pageable);
 
         assertEquals(1, result.getTotalElements());
-        assertEquals(order, result.getContent().get(0));
+        assertEquals(order, result.getContent().getFirst());
 
         verify(orderRepository).findAll(pageable);
         verify(orderMapper).toSummaryDomain(entity);
