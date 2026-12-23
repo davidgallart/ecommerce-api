@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public interface OrderUseCase {
 
-    Order createOrder(UUID userId, UUID addressId);
+    Order createOrder(UUID userId, UUID addressId, String idempotencyKey);
 
     Page<Order> findOrdersByUserId(UUID userId, Pageable pageable);
 

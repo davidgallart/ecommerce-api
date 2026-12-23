@@ -36,6 +36,9 @@ public class OrderEntity {
     @Column(name = "shipping_address_snapshot", columnDefinition = "jsonb", nullable = false)
     private String shippingAddressSnapshot;
 
+    @Column(name = "idempotency_key", length = 100)
+    private String idempotencyKey;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItemEntity> items = new ArrayList<>();
 

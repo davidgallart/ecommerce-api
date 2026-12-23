@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,15 +49,18 @@ public class OrderController {
 
     @Operation(summary = "Checkout my cart",
         description = "Creates a PENDING order with the items of my cart, shipped to one of my addresses. "
-            + "The stock is reserved and the cart is emptied. Next step: pay the order.")
-    @ApiResponse(responseCode = "200", description = "Order created")
-    @ApiResponse(responseCode = "400", description = "Missing address id")
+            + "The stock is reserved and the cart is emptied. Next step: pay the order. "
+            + "Send an Idempotency-Key to retry safely: the same key returns the same order.")
+    @ApiResponse(responseCode = "200", description = "Order created, or the existing one if the key was already used")
+    @ApiResponse(responseCode = "400", description = "Missing address id or invalid Idempotency-Key")
     @ApiResponse(responseCode = "404", description = "Address not found or not mine, or a product no longer exists")
     @ApiResponse(responseCode = "422", description = "Cart empty, a product deactivated or not enough stock")
     @PostMapping("/checkout")
     public ResponseEntity<OrderResponse> checkout(@AuthenticationPrincipal AuthenticatedUser user,
+                                                  @Parameter(description = "Optional unique code of this purchase, e.g. a UUID. Max 100 characters")
+                                                  @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
                                                   @Valid @RequestBody OrderRequest request) {
-        Order order = service.createOrder(user.id(), request.getAddressId());
+        Order order = service.createOrder(user.id(), request.getAddressId(), idempotencyKey);
         return ResponseEntity.ok(orderMapper.toResponse(order));
     }
 

@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -91,7 +92,7 @@ class OrderServiceTest {
         when(addressService.findAddressForUser(addressId, userId)).thenReturn(address);
         when(productService.checkoutCart(any(), any(UUID.class))).thenReturn(totalItems);
 
-        Order result = service.createOrder(userId, addressId);
+        Order result = service.createOrder(userId, addressId, null);
 
         assertNotNull(result);
         assertEquals(OrderStatus.PENDING, result.getStatus());
@@ -102,7 +103,7 @@ class OrderServiceTest {
         assertEquals(address, result.getShippingAddress());
 
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
-        verify(repository).createOrder(captor.capture());
+        verify(repository).createOrder(captor.capture(), isNull());
         assertEquals(result.getId(), captor.getValue().getId());
 
         verify(repository).createOrderItems(orderItem, result.getId());
@@ -118,11 +119,11 @@ class OrderServiceTest {
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
-            () -> service.createOrder(userId, addressId)
+            () -> service.createOrder(userId, addressId, null)
         );
 
         assertEquals("Cart is empty", exception.getMessage());
-        verify(repository, never()).createOrder(any());
+        verify(repository, never()).createOrder(any(), any());
         verify(repository, never()).createOrderItems(any(), any());
     }
 
@@ -137,11 +138,19 @@ class OrderServiceTest {
 
         RuntimeException exception = assertThrows(
             RuntimeException.class,
-            () -> service.createOrder(userId, otherAddressId)
+            () -> service.createOrder(userId, otherAddressId, null)
         );
 
         assertEquals("Address not found", exception.getMessage());
         verify(productService, never()).checkoutCart(any(), any());
+    }
+
+    @Test
+    void createOrder_invalidIdempotencyKey_error() {
+        assertThrows(InvalidInputException.class, () -> service.createOrder(userId, addressId, " "));
+        assertThrows(InvalidInputException.class, () -> service.createOrder(userId, addressId, "a".repeat(101)));
+
+        verify(repository, never()).createOrder(any(), any());
     }
 
     @Test
@@ -157,7 +166,7 @@ class OrderServiceTest {
 
         assertNotNull(result);
         assertEquals(1, result.getTotalElements());
-        assertEquals(order, result.getContent().get(0));
+        assertEquals(order, result.getContent().getFirst());
 
         verify(repository).findOrdersByUserId(userId, pageable);
     }

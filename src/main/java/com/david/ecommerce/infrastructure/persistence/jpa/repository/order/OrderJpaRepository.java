@@ -25,6 +25,7 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             total_amount,
             currency,
             shipping_address_snapshot,
+            idempotency_key,
             created_at,
             updated_at
         ) VALUES (
@@ -34,6 +35,7 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             :totalAmount,
             :currency,
             CAST(:shippingAddressSnapshot AS jsonb),
+            :idempotencyKey,
             :createdAt,
             :updatedAt
         );
@@ -53,6 +55,7 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
     void createOrder(@Param("id") UUID id, @Param("userId") UUID userId,
                     @Param("status") String status, @Param("totalAmount") Long totalAmount,
                     @Param("currency") String currency, @Param("shippingAddressSnapshot") String shippingAddressSnapshot,
+                    @Param("idempotencyKey") String idempotencyKey,
                     @Param("createdAt") Instant createdAt, @Param("updatedAt") Instant updatedAt);
 
     @Modifying
@@ -66,6 +69,10 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
     @EntityGraph(attributePaths = "items")
     @Query("select o from OrderEntity o where o.id = :id")
     Optional<OrderEntity> findByIdWithItems(@Param("id") UUID id);
+
+    @EntityGraph(attributePaths = "items")
+    @Query("select o from OrderEntity o where o.user.id = :userId and o.idempotencyKey = :idempotencyKey")
+    Optional<OrderEntity> findByIdempotencyKey(@Param("userId") UUID userId, @Param("idempotencyKey") String idempotencyKey);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from OrderEntity o where o.id = :id")
