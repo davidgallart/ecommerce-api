@@ -26,7 +26,7 @@ public interface CartJpaRepository extends JpaRepository<CartEntity, UUID> {
     String COUNT_CARTS = "select count(*) from carts";
     String FIND_CART_BY_USER = """
         Select id, user_id as userId, created_at as createdAt, updated_at as updatedAt
-         from carts where user_id = :userId
+         from carts where user_id = :userId for update
         """;
 
     @Query(name = "Carts.findCartByUserId", nativeQuery = true)

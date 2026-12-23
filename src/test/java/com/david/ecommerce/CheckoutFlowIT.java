@@ -4,6 +4,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -83,17 +92,56 @@ class CheckoutFlowIT extends IntegrationTestSupport {
         perform(get("/orders/{id}", orderId), tokenOf(registerCustomer())).andExpect(status().isNotFound());
     }
 
+    @Test
+    void checkout_twiceAtTheSameTime_createsOneOrder() throws Exception {
+        String addressId = createAddress();
+        addToCart(1);
+
+        List<Integer> statuses = runAtTheSameTime(() -> requestCheckout(addressId)
+            .andReturn().getResponse().getStatus());
+
+        assertThat(statuses).containsExactlyInAnyOrder(200, 422);
+        expectOrders(1);
+        expectStock(INITIAL_STOCK - 1);
+    }
+
     private String checkout(int quantity) throws Exception {
-        String addressId = read(perform(json(post("/address"), """
+        String addressId = createAddress();
+        addToCart(quantity);
+        return read(requestCheckout(addressId).andExpect(status().isOk()), "$.id");
+    }
+
+    private String createAddress() throws Exception {
+        return read(perform(json(post("/address"), """
             {"fullName": "Ana García", "street": "Calle Mayor 1", "city": "València", "postalCode": "46001",
              "country": "España", "phone": "600000000", "isDefault": true}
             """), customerToken).andExpect(status().isCreated()), "$.id");
+    }
+
+    private void addToCart(int quantity) throws Exception {
         perform(json(post("/cart/items"), """
             {"productId": "%s", "quantity": %d}
             """.formatted(productId, quantity)), customerToken).andExpect(status().isCreated());
-        return read(perform(json(post("/orders/checkout"), """
+    }
+
+    private ResultActions requestCheckout(String addressId) throws Exception {
+        return perform(json(post("/orders/checkout"), """
             {"addressId": "%s"}
-            """.formatted(addressId)), customerToken).andExpect(status().isOk()), "$.id");
+            """.formatted(addressId)), customerToken);
+    }
+
+    private <T> List<T> runAtTheSameTime(Callable<T> action) throws Exception {
+        CountDownLatch start = new CountDownLatch(1);
+        Callable<T> waitingAction = () -> {
+            start.await();
+            return action.call();
+        };
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            Future<T> first = executor.submit(waitingAction);
+            Future<T> second = executor.submit(waitingAction);
+            start.countDown();
+            return List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
+        }
     }
 
     private ResultActions pay(String orderId, String cardNumber) throws Exception {
@@ -104,6 +152,10 @@ class CheckoutFlowIT extends IntegrationTestSupport {
 
     private ResultActions findOrder(String orderId) throws Exception {
         return perform(get("/orders/{id}", orderId), customerToken).andExpect(status().isOk());
+    }
+
+    private void expectOrders(int count) throws Exception {
+        perform(get("/orders"), customerToken).andExpect(jsonPath("$.totalElements").value(count));
     }
 
     private void expectStock(int stock) throws Exception {
