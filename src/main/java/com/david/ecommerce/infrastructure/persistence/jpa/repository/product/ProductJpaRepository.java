@@ -2,7 +2,6 @@ package com.david.ecommerce.infrastructure.persistence.jpa.repository.product;
 
 import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.infrastructure.persistence.jpa.entity.product.ProductEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -23,7 +23,6 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
          description = :description,
          price = :price,
          currency = :currency,
-         stock = :stock,
          sku = :sku,
          category_id = :categoryId,
          updated_at = :updatedAt,
@@ -76,9 +75,8 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID>
     int update(@Param("id") UUID id, @Param("name") String name,
                @Param("slug") String slug, @Param("description") String description,
                @Param("price") Long price, @Param("currency") String currency,
-               @Param("stock") Integer stock, @Param("sku") String sku,
-               @Param("categoryId") Integer categoryId, @Param("updatedAt") Instant updatedAt,
-               @Param("active") boolean active);
+               @Param("sku") String sku, @Param("categoryId") Integer categoryId,
+               @Param("updatedAt") Instant updatedAt, @Param("active") boolean active);
 
     @Modifying
     @Transactional

@@ -21,7 +21,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.eq;
@@ -189,7 +188,6 @@ class ProductRepositoryImplTest {
             eq(product.getDescription()),
             eq(product.getPrice()),
             eq(product.getCurrency()),
-            eq(product.getStock()),
             eq(product.getSku()),
             eq(product.getCategoryId()),
             any(Instant.class),
@@ -207,13 +205,13 @@ class ProductRepositoryImplTest {
             eq(product.getDescription()),
             eq(product.getPrice()),
             eq(product.getCurrency()),
-            eq(product.getStock()),
             eq(product.getSku()),
             eq(product.getCategoryId()),
             any(Instant.class),
             eq(product.getActive())
         );
     }
+
     @Test
     void toggleStatus_ok() {
         UUID id = UUID.randomUUID();

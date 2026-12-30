@@ -2,6 +2,7 @@ package com.david.ecommerce.application.service.product;
 
 import com.david.ecommerce.application.service.PageableSanitizer;
 import com.david.ecommerce.domain.exceptions.BusinessRuleViolationException;
+import com.david.ecommerce.domain.exceptions.InvalidInputException;
 import com.david.ecommerce.domain.exceptions.NotFoundException;
 import com.david.ecommerce.domain.model.cart.CartItem;
 import com.david.ecommerce.domain.model.order.OrderItem;
@@ -83,6 +84,21 @@ public class ProductService implements ProductUseCase {
         if (updated == 0) {
             throw new NotFoundException("Product with id " + id + " not found");
         }
+    }
+
+    @Override
+    @Transactional
+    public Product changeStock(UUID id, int change) {
+        if (change == 0) {
+            throw new InvalidInputException("Stock change must not be 0");
+        }
+        int updated = change > 0 ? repository.increaseStock(id, change) : repository.decreaseStock(id, -change);
+        Product product = findProductOrThrow(id);
+        if (updated == 0) {
+            throw new BusinessRuleViolationException(
+                "Cannot remove " + -change + " units, current stock is " + product.getStock());
+        }
+        return product;
     }
 
     @Override

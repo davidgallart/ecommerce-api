@@ -27,6 +27,8 @@ public interface ProductUseCase {
 
     void updateProduct(UUID id, Product request);
 
+    Product changeStock(UUID id, int change);
+
     void changeStatus(UUID id);
 
     void checkItem(CartItem cartItem);

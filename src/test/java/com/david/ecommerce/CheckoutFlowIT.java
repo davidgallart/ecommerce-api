@@ -212,6 +212,20 @@ class CheckoutFlowIT extends IntegrationTestSupport {
         expectStock(INITIAL_STOCK);
     }
 
+    @Test
+    void updateProduct_soldWhileTheAdminEdits_keepsTheCurrentStock() throws Exception {
+        String editForm = perform(get("/product/admin/{id}", productId), adminToken)
+            .andExpect(jsonPath("$.stock").value(INITIAL_STOCK))
+            .andReturn().getResponse().getContentAsString();
+        checkout(2);
+
+        perform(json(put("/product/{id}", productId), editForm.replace("Shirt", "Blue shirt")), adminToken)
+            .andExpect(status().isOk());
+
+        mockMvc.perform(get("/product/{id}", productId)).andExpect(jsonPath("$.name").value("Blue shirt"));
+        expectStock(INITIAL_STOCK - 2);
+    }
+
     private String checkout(int quantity) throws Exception {
         String addressId = createAddress();
         addToCart(quantity);

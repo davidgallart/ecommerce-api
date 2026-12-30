@@ -65,9 +65,8 @@ public class ProductRepositoryImpl implements ProductRepository {
         return repository.update(id, product.getName(),
             product.getSlug(), product.getDescription(),
             product.getPrice(), product.getCurrency(),
-            product.getStock(), product.getSku(),
-            product.getCategoryId(), Instant.now(),
-            product.getActive());
+            product.getSku(), product.getCategoryId(),
+            Instant.now(), product.getActive());
     }
 
     @Override

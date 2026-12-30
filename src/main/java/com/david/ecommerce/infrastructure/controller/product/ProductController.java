@@ -4,6 +4,8 @@ import com.david.ecommerce.domain.model.product.Product;
 import com.david.ecommerce.domain.ports.in.product.ProductUseCase;
 import com.david.ecommerce.infrastructure.controller.PageRequests;
 import com.david.ecommerce.infrastructure.controller.product.request.ProductRequest;
+import com.david.ecommerce.infrastructure.controller.product.request.StockChangeRequest;
+import com.david.ecommerce.infrastructure.controller.product.request.UpdateProductRequest;
 import com.david.ecommerce.infrastructure.controller.product.response.ProductResponse;
 import com.david.ecommerce.infrastructure.controller.response.PageResponse;
 import com.david.ecommerce.infrastructure.persistence.mappers.product.ProductMapper;
@@ -20,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -138,7 +141,7 @@ public class ProductController {
             .body(mapper.toResponse(service.createProduct(mapper.toDomain(request))));
     }
 
-    @Operation(summary = "Update a product (admin)", description = "Replaces all the fields of the product. Only EUR is supported.")
+    @Operation(summary = "Update a product (admin)", description = "Replaces all the fields of the product except the stock. Only EUR is supported.")
     @ApiResponse(responseCode = "200", description = "Product updated")
     @ApiResponse(responseCode = "400", description = "Invalid values")
     @ApiResponse(responseCode = "401", description = "Missing or invalid JWT")
@@ -147,9 +150,23 @@ public class ProductController {
     @ApiResponse(responseCode = "409", description = "Slug or SKU already in use, or category does not exist")
     @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<Void> updateProduct(@PathVariable UUID id, @Valid @RequestBody ProductRequest request) {
+    public ResponseEntity<Void> updateProduct(@PathVariable UUID id, @Valid @RequestBody UpdateProductRequest request) {
         service.updateProduct(id, mapper.toDomain(request));
         return ResponseEntity.ok().build();
+    }
+
+    @Operation(summary = "Add or remove stock (admin)",
+        description = "Adds the units to the current stock, e.g. 10 for a delivery or -3 for broken items.")
+    @ApiResponse(responseCode = "200", description = "Product with its new stock")
+    @ApiResponse(responseCode = "400", description = "Missing change, 0 or out of range")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid JWT")
+    @ApiResponse(responseCode = "403", description = "Not an admin")
+    @ApiResponse(responseCode = "404", description = "Product not found")
+    @ApiResponse(responseCode = "422", description = "The stock would be negative")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @PatchMapping("/{id}/stock")
+    public ResponseEntity<ProductResponse> changeStock(@PathVariable UUID id, @Valid @RequestBody StockChangeRequest request) {
+        return ResponseEntity.ok(mapper.toResponse(service.changeStock(id, request.change())));
     }
 
     @Operation(summary = "Activate or deactivate a product (admin)",
