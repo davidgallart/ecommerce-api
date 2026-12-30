@@ -35,7 +35,7 @@ usuarios con roles. Hecha con Spring Boot siguiendo una arquitectura hexagonal.
 
 ## Funcionalidades
 
-- **Auth**: Registro (se puede desactivar en producción) y login que devuelve un JWT.
+- **Auth**: Registro (se puede desactivar en producción) y login con JWT y refresh token de un solo uso.
 - **Usuarios**: Roles `CUSTOMER` y `ADMIN`. Cada usuario edita su perfil y el admin gestiona a todos.
 - **Catálogo**: Productos y categorías, con búsqueda por nombre, SKU, slug y categoría, paginación y orden.
 - **Carrito**: Añadir, modificar y quitar productos, comprobando el stock y que el producto esté activo.
@@ -123,7 +123,10 @@ Todas las variables están en `.env.example`. Las que hay que rellenar:
 |---|---|
 | `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL` | Conexión a la base de datos |
 | `JWT_SECRET` | Clave para firmar los tokens (mínimo 32 caracteres) |
-| `JWT_EXP_MINUTES` | Duración del token en minutos |
+| `JWT_EXP_MINUTES` | Duración del token de acceso en minutos |
+| `REFRESH_TOKEN_EXP_DAYS` | Duración del refresh token en días |
+| `SESSION_MAX_DAYS` | Días máximos de una sesión antes de tener que volver a hacer login |
+| `ADMIN_SESSION_MAX_DAYS` | Lo mismo para los administradores |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin que se crea al arrancar |
 | `METRICS_PASSWORD` | Contraseña de `/actuator/prometheus` |
 
@@ -172,7 +175,7 @@ with roles. Built with Spring Boot following a hexagonal architecture.
 
 ## Features
 
-- **Auth**: Registration (can be turned off in production) and login returning a JWT.
+- **Auth**: Registration (can be turned off in production) and login with a JWT and single-use refresh tokens.
 - **Users**: `CUSTOMER` and `ADMIN` roles. Users can edit their own profile; admins manage everyone.
 - **Catalog**: Products and categories, with search by name, SKU, slug and category, pagination and sorting.
 - **Cart**: Add, update and remove items, with stock and product status checks.
@@ -259,7 +262,10 @@ All variables are listed in `.env.example`. The ones you must fill in:
 |---|---|
 | `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL` | Database connection |
 | `JWT_SECRET` | Key used to sign tokens (at least 32 characters) |
-| `JWT_EXP_MINUTES` | Token lifetime in minutes |
+| `JWT_EXP_MINUTES` | Access token lifetime in minutes |
+| `REFRESH_TOKEN_EXP_DAYS` | Refresh token lifetime in days |
+| `SESSION_MAX_DAYS` | Maximum days of a session before logging in again |
+| `ADMIN_SESSION_MAX_DAYS` | Same limit for admins |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin created on startup |
 | `METRICS_PASSWORD` | Password for `/actuator/prometheus` |
 

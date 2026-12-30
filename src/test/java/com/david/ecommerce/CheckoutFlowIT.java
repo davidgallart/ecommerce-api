@@ -11,11 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.empty;
@@ -271,30 +266,6 @@ class CheckoutFlowIT extends IntegrationTestSupport {
             request.header("Idempotency-Key", idempotencyKey);
         }
         return perform(request, token);
-    }
-
-    private int statusOf(ResultActions result) {
-        return result.andReturn().getResponse().getStatus();
-    }
-
-    private <T> List<T> runAtTheSameTime(Callable<T> action) throws Exception {
-        return runAtTheSameTime(action, action);
-    }
-
-    private <T> List<T> runAtTheSameTime(Callable<T> firstAction, Callable<T> secondAction) throws Exception {
-        CountDownLatch start = new CountDownLatch(1);
-        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-            Future<T> first = executor.submit(() -> {
-                start.await();
-                return firstAction.call();
-            });
-            Future<T> second = executor.submit(() -> {
-                start.await();
-                return secondAction.call();
-            });
-            start.countDown();
-            return List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
-        }
     }
 
     private ResultActions pay(String orderId, String cardNumber) throws Exception {

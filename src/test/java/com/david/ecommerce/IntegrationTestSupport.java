@@ -11,7 +11,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -76,6 +83,30 @@ abstract class IntegrationTestSupport {
              "stock": %d, "sku": "SKU-%s", "active": %b, "categoryId": %d}
             """.formatted(name, unique, price, stock, unique, active, categoryId)), adminToken)
             .andExpect(status().isCreated()), "$.id");
+    }
+
+    protected static int statusOf(ResultActions result) {
+        return result.andReturn().getResponse().getStatus();
+    }
+
+    protected static <T> List<T> runAtTheSameTime(Callable<T> action) throws Exception {
+        return runAtTheSameTime(action, action);
+    }
+
+    protected static <T> List<T> runAtTheSameTime(Callable<T> firstAction, Callable<T> secondAction) throws Exception {
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            Future<T> first = executor.submit(() -> {
+                start.await();
+                return firstAction.call();
+            });
+            Future<T> second = executor.submit(() -> {
+                start.await();
+                return secondAction.call();
+            });
+            start.countDown();
+            return List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
+        }
     }
 
     protected static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder request, String body) {

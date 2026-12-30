@@ -13,8 +13,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UriUtils;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -22,6 +24,8 @@ import java.util.regex.Pattern;
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Pattern PAYMENT_PATH = Pattern.compile("^/orders/[^/]+/(payments|refund)$");
+
+    private static final String REFRESH_PATH = "/auth/refresh";
 
     private enum Category { GENERAL, AUTH, PAYMENTS }
 
@@ -63,8 +67,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     private Category categoryOf(HttpServletRequest request) {
-        String path = request.getRequestURI().substring(request.getContextPath().length());
-        if (path.startsWith("/auth/")) {
+        // Decoded as Spring does to route it: /%61uth/login is also /auth/login
+        String path = UriUtils.decode(request.getRequestURI(), StandardCharsets.UTF_8)
+            .substring(request.getContextPath().length());
+        if (path.startsWith("/auth/") && !path.equals(REFRESH_PATH)) {
             return Category.AUTH;
         }
         if ("POST".equals(request.getMethod()) && PAYMENT_PATH.matcher(path).matches()) {

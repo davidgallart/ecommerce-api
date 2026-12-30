@@ -27,11 +27,11 @@ public class OpenApiConfig {
                 .title("Ecommerce API")
                 .version("1.0")
                 .description("REST API for an online store: catalog, cart, orders, payments and users. "
-                    + "Log in with POST /auth/login and use the token in Authorize."
+                    + "Log in with POST /auth/login and use the access token in Authorize."
                     + registration
                     + "\n\nMade by David Gallart"))
             .tags(List.of(
-                tag("Auth", "Log in to get a JWT"),
+                tag("Auth", "Log in and renew the tokens"),
                 tag("Users", "Profile of the logged-in user and user administration"),
                 tag("Products", "Public catalog and product administration"),
                 tag("Categories", "Public categories and category administration"),

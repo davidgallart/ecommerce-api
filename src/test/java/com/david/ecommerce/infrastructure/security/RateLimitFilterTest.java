@@ -129,6 +129,27 @@ class RateLimitFilterTest {
     }
 
     @Test
+    void encodedPath_countsInTheSameLimit() throws Exception {
+        RateLimitFilter filter = filter(true);
+        String orderId = UUID.randomUUID().toString();
+
+        assertEquals(200, call(filter, "POST", "/auth/login", "1.1.1.1").getStatus());
+        assertEquals(429, call(filter, "POST", "/%61uth/login", "1.1.1.1").getStatus());
+        assertEquals(200, call(filter, "POST", "/orders/" + orderId + "/payments", "1.1.1.1").getStatus());
+        assertEquals(429, call(filter, "POST", "/orders/" + orderId + "/p%61yments", "1.1.1.1").getStatus());
+    }
+
+    @Test
+    void refreshEndpoint_doesNotUseUpTheLoginAttempts() throws Exception {
+        RateLimitFilter filter = filter(true);
+
+        assertEquals(200, call(filter, "POST", "/auth/refresh", "1.1.1.1").getStatus());
+        assertEquals(200, call(filter, "POST", "/auth/refresh", "1.1.1.1").getStatus());
+        assertEquals(429, call(filter, "POST", "/auth/refresh", "1.1.1.1").getStatus());
+        assertEquals(200, call(filter, "POST", "/auth/login", "1.1.1.1").getStatus());
+    }
+
+    @Test
     void paymentEndpoints_haveTheirOwnLimit() throws Exception {
         RateLimitFilter filter = filter(true);
         authenticate(UUID.randomUUID());

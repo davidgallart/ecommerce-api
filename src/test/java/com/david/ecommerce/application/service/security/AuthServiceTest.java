@@ -1,9 +1,10 @@
 package com.david.ecommerce.application.service.security;
 
+import com.david.ecommerce.domain.model.security.AuthTokens;
 import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
-import com.david.ecommerce.domain.ports.out.security.TokenGenerator;
+import com.david.ecommerce.domain.ports.in.security.SessionUseCase;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,7 @@ class AuthServiceTest {
     private PasswordEncoder passwordEncoder;
 
     @Mock
-    private TokenGenerator tokenGenerator;
+    private SessionUseCase sessionService;
 
     @Mock
     private CartUseCase cartService;
@@ -48,7 +49,7 @@ class AuthServiceTest {
     @BeforeEach
     void setUp() {
         when(passwordEncoder.encode(anyString())).thenReturn(DUMMY_HASH);
-        service = new AuthService(userRepository, passwordEncoder, tokenGenerator, cartService);
+        service = new AuthService(userRepository, passwordEncoder, sessionService, cartService);
     }
 
     @Test
@@ -148,19 +149,17 @@ class AuthServiceTest {
             user.getPasswordHash()
         )).thenReturn(true);
 
-        when(tokenGenerator.generateToken(user))
-            .thenReturn("jwt-token");
+        AuthTokens tokens = new AuthTokens("jwt-token", "refresh-token");
+        when(sessionService.open(user)).thenReturn(tokens);
 
-        String token = service.login(email, password);
-
-        assertEquals("jwt-token", token);
+        assertEquals(tokens, service.login(email, password));
 
         verify(userRepository).findUserByEmail(email);
         verify(passwordEncoder).matches(
             password,
             user.getPasswordHash()
         );
-        verify(tokenGenerator).generateToken(user);
+        verify(sessionService).open(user);
     }
 
     @Test
@@ -183,7 +182,7 @@ class AuthServiceTest {
 
         verify(userRepository).findUserByEmail(email);
         verify(passwordEncoder).matches(password, DUMMY_HASH);
-        verify(tokenGenerator, never()).generateToken(any());
+        verify(sessionService, never()).open(any());
     }
 
     @Test
@@ -202,7 +201,7 @@ class AuthServiceTest {
 
         assertEquals("Invalid credentials", exception.getMessage());
         verify(passwordEncoder).matches(password, DUMMY_HASH);
-        verify(tokenGenerator, never()).generateToken(any());
+        verify(sessionService, never()).open(any());
     }
 
     @Test
@@ -237,6 +236,6 @@ class AuthServiceTest {
             password,
             user.getPasswordHash()
         );
-        verify(tokenGenerator, never()).generateToken(any());
+        verify(sessionService, never()).open(any());
     }
 }

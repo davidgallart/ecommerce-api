@@ -2,11 +2,12 @@ package com.david.ecommerce.application.service.security;
 
 import com.david.ecommerce.domain.exceptions.ConflictException;
 import com.david.ecommerce.domain.exceptions.InvalidCredentialsException;
+import com.david.ecommerce.domain.model.security.AuthTokens;
 import com.david.ecommerce.domain.model.users.Role;
 import com.david.ecommerce.domain.model.users.Users;
 import com.david.ecommerce.domain.ports.in.cart.CartUseCase;
 import com.david.ecommerce.domain.ports.in.security.AuthUseCase;
-import com.david.ecommerce.domain.ports.out.security.TokenGenerator;
+import com.david.ecommerce.domain.ports.in.security.SessionUseCase;
 import com.david.ecommerce.domain.ports.out.users.UsersRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,15 +23,15 @@ public class AuthService implements AuthUseCase {
 
     private final UsersRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final TokenGenerator tokenGenerator;
+    private final SessionUseCase sessionService;
     private final CartUseCase cartService;
     private final String dummyPasswordHash;
 
     public AuthService(UsersRepository userRepository, PasswordEncoder passwordEncoder,
-                       TokenGenerator tokenGenerator, CartUseCase cartService) {
+                       SessionUseCase sessionService, CartUseCase cartService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.tokenGenerator = tokenGenerator;
+        this.sessionService = sessionService;
         this.cartService = cartService;
         this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
@@ -81,7 +82,7 @@ public class AuthService implements AuthUseCase {
     }
 
     @Override
-    public String login(String email, String rawPassword) {
+    public AuthTokens login(String email, String rawPassword) {
 
         Users user = userRepository.findUserByEmail(email).orElse(null);
         boolean active = user != null && Boolean.TRUE.equals(user.getActive());
@@ -94,6 +95,6 @@ public class AuthService implements AuthUseCase {
             throw new InvalidCredentialsException();
         }
 
-        return tokenGenerator.generateToken(user);
+        return sessionService.open(user);
     }
 }
