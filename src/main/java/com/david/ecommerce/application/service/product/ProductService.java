@@ -18,9 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 @Service
 @RequiredArgsConstructor
@@ -103,7 +105,7 @@ public class ProductService implements ProductUseCase {
 
         long totalAmount = 0;
         List<OrderItem> items = new ArrayList<>();
-        for (CartItem item : cartItems) {
+        for (CartItem item : sortedByProduct(cartItems, CartItem::getProductId)) {
 
             Product product = findProductOrThrow(item.getProductId());
 
@@ -124,9 +126,13 @@ public class ProductService implements ProductUseCase {
     @Override
     @Transactional
     public void restoreStock(List<OrderItem> items) {
-        for (OrderItem item : items) {
-            repository.increaseStock(item.getProductId(), item.getQuantity());
-        }
+        sortedByProduct(items, OrderItem::getProductId)
+            .forEach(item -> repository.increaseStock(item.getProductId(), item.getQuantity()));
+    }
+
+    // Always lock the products in the same order, so that two orders cannot block each other
+    private <T> List<T> sortedByProduct(List<T> items, Function<T, UUID> productId) {
+        return items.stream().sorted(Comparator.comparing(productId)).toList();
     }
 
     private Product findProductOrThrow(UUID id) {
